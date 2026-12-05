@@ -20,13 +20,14 @@
   --ink:#221C15;        /* 먹색 */
   --muted:#6E655A;
   --line:#DDD4C6;
-  --u:calc(min(100vw, 860px) / 860);
+  --m:clamp(12px,3.2vw,32px);
+  --u:calc(min(100vw - 2 * var(--m), 860px) / 860);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#fff}
+html,body{background:#E7DECE}
 body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);
   word-break:keep-all;-webkit-font-smoothing:antialiased}
-.page{width:100%;max-width:860px;margin:0 auto;overflow:hidden;background:#fff}
+.page{width:calc(100% - 2 * var(--m));max-width:860px;margin:var(--m) auto;overflow:hidden;background:#fff;border:1px solid #2A2219;box-shadow:0 0 0 5px #F6F1E8,0 0 0 6px #B98A3E,0 18px 40px rgba(60,40,15,.18)}
 img{display:block;max-width:100%;height:auto}
 
 .sec{position:relative;padding:calc(130*var(--u)) calc(72*var(--u)) calc(120*var(--u))}
