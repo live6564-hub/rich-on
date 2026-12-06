@@ -1,0 +1,36 @@
+/* 옵시디언 그래프 촬영용 튜닝 (검정·골드)
+   넣는 곳: 내볼트/.obsidian/snippets/graph-cinematic.css
+   켜는 곳: 설정 > 외형(Appearance) > CSS 스니펫 > graph-cinematic 스위치
+   끄려면 같은 스위치를 끄면 원래대로 돌아간다. */
+
+/* 1) 배경: 가운데가 살짝 밝은 검정 (골드 기운) */
+.workspace-leaf-content[data-type="graph"] .view-content,
+.workspace-leaf-content[data-type="localgraph"] .view-content {
+  background: radial-gradient(ellipse at center, #1a1508 0%, #0a0a0d 55%, #000000 100%) !important;
+}
+
+/* 2) 노드·선·글자 기본색 (색 그룹에 안 걸린 노드는 color-fill 색이 된다) */
+.graph-view.color-fill            { color: #8f8a7e; } /* 연결 없는 노트: 연한 단색 */
+.graph-view.color-fill-focused    { color: #ffd54a; }
+.graph-view.color-fill-highlight  { color: #ffe27a; }
+.graph-view.color-fill-tag        { color: #ff9f1c; }
+.graph-view.color-fill-attachment { color: #6b7280; }
+.graph-view.color-fill-unresolved { color: #3a3a40; }
+.graph-view.color-circle          { color: #ffd54a; }
+.graph-view.color-line            { color: rgba(245, 197, 24, 0.10); } /* 선은 아주 옅게 */
+.graph-view.color-line-highlight  { color: #ffd54a; }
+.graph-view.color-text            { color: #f5f0e1; }
+.graph-view.color-arrow           { color: #ffd54a; }
+
+/* 3) 오른쪽 위 설정 패널: 평소엔 숨기고 마우스 올리면 보이게 */
+.workspace-leaf-content[data-type="graph"] .graph-controls:not(:hover) {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+/* 4) 그래프 탭 제목줄 흐리게 (마우스 올리면 다시 보임) */
+.workspace-leaf-content[data-type="graph"] .view-header {
+  opacity: 0.08;
+  transition: opacity 0.3s;
+}
+.workspace-leaf-content[data-type="graph"] .view-header:hover { opacity: 1; }
