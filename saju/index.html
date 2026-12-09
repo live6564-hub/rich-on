@@ -93,6 +93,19 @@ color:#1b1f3b;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 20p
 .dae-detail{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:4px}
 .dae-detail h3{margin:0 0 4px;font-size:16px}
 .dae-detail p{margin:6px 0 0;font-size:14.5px}
+/* 오늘의 운세 */
+.btn.today{margin-top:10px}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+.dnav button{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;height:40px;min-width:44px;font-size:15px;cursor:pointer}
+.dnav .dt{flex:1;text-align:center;font-weight:800;font-size:16px}
+.dnav .dt small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.dnav .reset{min-width:auto;padding:0 10px;font-size:13px}
+.tbig{text-align:center;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tbig .gz{font-family:"Noto Serif KR","Batang",serif;font-size:34px;font-weight:800;line-height:1.1}
+.tbig .st{color:var(--gold);font-size:22px;letter-spacing:2px;margin:6px 0 2px}
+.tbig h3{margin:6px 0 0;font-size:17px}
+#today .text p{margin:10px 0 0;font-size:15px}
+#today .lab{font-size:13px;font-weight:800;margin:12px 0 2px}
 /* 징조·주의 */
 .omen{display:grid;gap:12px}
 .omen .box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -199,8 +212,23 @@ padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;t
       <span>서울 기준 시간 보정(−30분) 적용 — 한국 표준시는 실제 해의 위치보다 약 30분 빨라서 대부분의 사주 풀이에서 보정해요.</span></label>
 
     <button type="button" class="btn" id="go">사주 보기</button>
+    <button type="button" class="btn ghost today" id="today-btn">☀️ 오늘의 운세</button>
     <p class="err" id="err" role="alert"></p>
   </form>
+</section>
+
+<section class="card hidden" id="today" aria-live="polite">
+  <h2 id="today-title">오늘의 운세</h2>
+  <div class="dnav">
+    <button type="button" id="d-prev" aria-label="하루 전">◀</button>
+    <div class="dt" id="d-label"></div>
+    <button type="button" id="d-next" aria-label="하루 뒤">▶</button>
+    <button type="button" class="reset" id="d-reset">오늘</button>
+  </div>
+  <div class="tbig" id="t-big"></div>
+  <div class="text" id="t-text"></div>
+  <div class="lucky" id="t-lucky" style="margin-top:14px"></div>
+  <p class="note">하루 운세는 그날의 간지(일진)와 나를 나타내는 글자의 관계로 본 재미용 풀이예요.</p>
 </section>
 
 <div id="result" class="hidden" aria-live="polite">
@@ -568,7 +596,8 @@ function readForm(){
     hour:T.h,minute:T.h===null?0:T.mi,fix:$('fix').checked};
 }
 
-function render(input){
+var CTX=null,OMEN_ALL=null;
+function render(input,quiet){
   var r=Saju.calculate({year:input.year,month:input.month,day:input.day,hour:input.hour,minute:input.minute,localTimeFix:input.fix?-30:0});
   var who=input.name?esc(input.name)+'님의 ':'';
   $('r-title').innerHTML=who+'사주 여덟 글자';
@@ -649,7 +678,7 @@ function render(input){
   var days=Math.abs(t-bUtc)/86400000;
   var startAge=Math.max(1,Math.round(days/3));     // 3일 = 1년
   var now=new Date(),age=now.getFullYear()-input.year-((now.getMonth()+1<input.month||(now.getMonth()+1===input.month&&now.getDate()<input.day))?1:0);
-  var OMEN=[
+  var OMEN=OMEN_ALL=[
    {s:['오래 연락 없던 친구·동창에게서 연락이 와요','함께 일하자는 제안이나 모임 초대가 늘어요','혼자 해 보고 싶은 마음, 독립하고 싶은 마음이 강해져요'],
     c:['돈을 빌려주거나 보증 서는 일은 피하세요','동업은 역할과 돈 나눔을 꼭 문서로 남기세요','고집이 세지기 쉬워 가까운 사람과 다툼을 조심하세요']},
    {s:['새 아이디어가 자꾸 떠오르고 뭔가 만들고 싶어져요','내 글·영상·솜씨에 반응이 오고 칭찬을 자주 들어요','배우고 싶은 취미나 기술이 생겨요'],
@@ -767,7 +796,8 @@ function render(input){
   $('need-text').innerHTML='<p>내 사주에는 <strong style="color:var(--gold)">'+EL[need]+'('+ELH[need]+')</strong> 기운이 '+(r.elements[need]===0?'없어요':'적은 편이에요')+'. 일상에서 조금씩 채워 주면 균형이 좋아져요.</p><p>'+N.tip+'</p>';
   $('lucky').innerHTML='<div><small>행운의 색</small><b>'+N.c+'</b></div><div><small>좋은 방향</small><b>'+N.d+'</b></div><div><small>행운의 숫자</small><b>'+N.n+'</b></div>';
 
-  $('result').classList.remove('hidden');
+  CTX={dm:dm,dmEl:dmEl,good:good,rel:rel,need2:need2,dayBranch:P.day.branch,name:input.name,key:keyOf(input)};
+  if(!quiet)$('result').classList.remove('hidden');
   return r;
 }
 
@@ -827,7 +857,57 @@ function go(){
   if(x.err){$('err').textContent=x.err;return}
   $('err').textContent='';
   run(x,true);
+  if(tDate&&!$('today').classList.contains('hidden'))showToday(); // 오늘의 운세도 새 사주로
 }
+/* ── 오늘의 운세: 누른 날짜가 저절로 들어가요 ── */
+var tDate=null;
+var WD=['일','월','화','수','목','금','토'];
+var TODAY=[
+ {t:'친구·동료와 힘을 모으는 날',p:'혼자보다 함께할 때 일이 술술 풀려요. 오랜만에 친구에게 먼저 연락해 보세요.'},
+ {t:'재능을 뽐내는 날',p:'아이디어가 반짝이는 날이에요. 글·사진·영상으로 기록하거나 새 일을 시작하기 좋아요.'},
+ {t:'돈의 흐름이 움직이는 날',p:'작은 수입이나 좋은 거래 소식이 생길 수 있어요. 장보기·판매·정산처럼 돈과 관련된 일을 처리하기 좋아요.'},
+ {t:'책임과 인정의 날',p:'맡은 일을 깔끔하게 끝내면 칭찬과 인정이 따라와요. 약속 시간과 규칙을 잘 지키세요.'},
+ {t:'도움과 배움의 날',p:'어른·선배의 조언이 힘이 되는 날이에요. 책을 읽거나 배우는 일에 시간을 쓰면 좋아요.'}
+];
+function showToday(){
+  var y=tDate.getFullYear(),m=tDate.getMonth()+1,d=tDate.getDate();
+  var now=new Date(),isToday=y===now.getFullYear()&&m===now.getMonth()+1&&d===now.getDate();
+  var idx=(((Saju.jdn(y,m,d)+49)%60)+60)%60,st=idx%10,br=idx%12;
+  var rs=CTX.rel(Saju.STEM_EL[st]),rb=CTX.rel(Saju.BRANCH_EL[br]);
+  var sc=(CTX.good(rs)?1:0)+(CTX.good(rb)?1:0);
+  var stars=[2,3,4][sc]+(sc===2?1:0);
+  var chung=((CTX.dayBranch-br+12)%12)===6, hap=((CTX.dayBranch+br)%12)===1;
+  if(chung)stars--; if(hap)stars++;
+  stars=Math.max(1,Math.min(5,stars));
+  $('today-title').textContent=(CTX.name?CTX.name+'님의 ':'')+(isToday?'오늘의 운세':'그날의 운세');
+  $('d-label').innerHTML=y+'년 '+m+'월 '+d+'일 ('+WD[tDate.getDay()]+')<small>'+(isToday?'오늘 · 누른 날짜가 저절로 들어가요':'◀ ▶ 로 날짜를 바꿀 수 있어요')+'</small>';
+  $('d-reset').style.visibility=isToday?'hidden':'visible';
+  var T=TODAY[rs];
+  $('t-big').innerHTML='<div class="gz"><span style="color:'+EL_COLOR[Saju.STEM_EL[st]]+'">'+Saju.STEMS_H[st]+'</span><span style="color:'+EL_COLOR[Saju.BRANCH_EL[br]]+'">'+Saju.BRANCHES_H[br]+'</span></div>'+
+    '<div style="font-size:12px;color:var(--muted)">'+Saju.STEMS[st]+Saju.BRANCHES[br]+'일 · '+REL_NAME[rs]+'</div>'+
+    '<div class="st" aria-label="별 '+stars+'개">'+'★★★★★'.slice(0,stars)+'<span style="opacity:.25">'+'★★★★★'.slice(stars)+'</span></div><h3>'+T.t+'</h3>';
+  var extra=chung?'<p>⚡ 내 일지와 부딪히는(충) 날이라 이동·계약·말다툼을 조심하세요. 서두르지 말고 한 번 더 확인하세요.</p>':
+            hap?'<p>🤝 내 일지와 잘 맞는(합) 날이라 사람을 만나고 약속을 잡기에 좋아요.</p>':'';
+  $('t-text').innerHTML='<p>'+T.p+'</p>'+extra+
+    '<div class="lab">🔔 이런 일이 생길 수 있어요</div><p style="margin-top:2px">'+OMEN_ALL[rs].s[0]+'.</p>'+
+    '<div class="lab">⚠️ 오늘 주의할 점</div><p style="margin-top:2px">'+OMEN_ALL[rs].c[0]+'.</p>';
+  var N=NEED[(CTX.dmEl+CTX.need2[0])%5];
+  $('t-lucky').innerHTML='<div><small>행운의 색</small><b>'+N.c+'</b></div><div><small>좋은 방향</small><b>'+N.d+'</b></div><div><small>행운의 숫자</small><b>'+N.n+'</b></div>';
+}
+$('today-btn').addEventListener('click',function(){
+  var x=readForm();
+  if(x.err){$('err').textContent=x.err;return}
+  $('err').textContent='';
+  if(!CTX||CTX.key!==keyOf(x))render(x,$('result').classList.contains('hidden'));
+  tDate=new Date();tDate.setHours(12,0,0,0);           // 누른 날짜 자동 입력
+  showToday();
+  $('today').classList.remove('hidden');
+  setTimeout(function(){$('today').scrollIntoView({behavior:'smooth',block:'start'})},50);
+});
+$('d-prev').addEventListener('click',function(){tDate.setDate(tDate.getDate()-1);showToday()});
+$('d-next').addEventListener('click',function(){tDate.setDate(tDate.getDate()+1);showToday()});
+$('d-reset').addEventListener('click',function(){tDate=new Date();tDate.setHours(12,0,0,0);showToday()});
+
 // 미리보기 화면은 '폼 제출'을 막기 때문에 버튼 클릭으로 바로 실행
 $('go').addEventListener('click',go);
 $('form').addEventListener('submit',function(e){e.preventDefault();go();});
