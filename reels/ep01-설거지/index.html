@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EP.01 10분 설거지가 40분이 되는 진짜 이유 | 에이로그원</title>
+<style>
+@font-face{font-family:"Gaegu";src:url(fonts/gaegu-korean-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"NanumPen";src:url(fonts/nanum-pen-script-korean-400-normal.woff2) format("woff2")}
+:root{--ink:#2B2B2B;--paper:#FBF8F1;--mint:#BFE3D0;--peach:#F6C9B4;--red:#E5533D;--yellow:#FFE27A;--blue:#9CC9E8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#222;overflow:hidden}
+#wrap{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:center center}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--paper);
+  background-image:repeating-linear-gradient(0deg,transparent 0 79px,#EDE6D6 79px 81px);font-family:"Gaegu",sans-serif;color:var(--ink)}
+.brand{position:absolute;left:60px;top:70px;font-family:"NanumPen";font-size:48px;color:#8A8172;z-index:5}
+.ep{position:absolute;right:60px;top:62px;font-family:"Gaegu";font-size:44px;background:var(--mint);border:5px solid var(--ink);border-radius:40px;padding:2px 26px;transform:rotate(3deg);z-index:5}
+.scene{position:absolute;inset:0;opacity:0;animation:scene var(--len) linear var(--start) both}
+.scene.last{animation-name:sceneLast}
+@keyframes scene{0%{opacity:0}3%{opacity:1}96%{opacity:1}100%{opacity:0}}
+@keyframes sceneLast{0%{opacity:0}3%{opacity:1}100%{opacity:1}}
+.title{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:112px;line-height:1.18;letter-spacing:-2px}
+.title .w{display:inline-block;animation:pop .45s cubic-bezier(.3,1.7,.5,1) var(--d) both}
+.title .num{display:inline-block;width:120px;height:120px;line-height:118px;border-radius:50%;background:var(--ink);color:#fff;font-size:84px;margin-right:16px;vertical-align:8px;animation:pop .45s cubic-bezier(.3,1.7,.5,1) var(--d) both}
+.red{color:var(--red)}
+.hl{position:relative;display:inline-block}
+.hl::before{content:"";position:absolute;left:-10px;right:-10px;bottom:8px;height:42px;background:var(--yellow);z-index:-1;transform-origin:left;transform:scaleX(0) skewX(-8deg);animation:hl .5s ease-out var(--d) both}
+@keyframes hl{to{transform:scaleX(1) skewX(-8deg)}}
+svg.ill{position:absolute;left:0;top:560px;width:1080px;height:880px;overflow:visible}
+.sub{position:absolute;left:70px;right:70px;top:1450px;min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-family:"NanumPen";font-size:76px;line-height:1.15;background:#fff;border:5px solid var(--ink);border-radius:36px;padding:18px 34px;box-shadow:10px 10px 0 var(--ink);
+  animation:pop .4s cubic-bezier(.3,1.6,.5,1) var(--d) both}
+/* drawing */
+.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--dur,.7s) ease-out var(--d) both, fillin .35s ease-out calc(var(--d) + var(--dur,.7s)*.6) both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillin{from{fill-opacity:0}to{fill-opacity:1}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.3,1.7,.5,1) var(--d) both}
+@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+.fade{animation:fade .4s ease-out var(--d) both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.spin{transform-box:fill-box;transform-origin:50% 100%;animation:spin 2s cubic-bezier(.5,0,.3,1) var(--d) both}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(720deg)}}
+.scrub{transform-box:fill-box;animation:scrub .5s ease-in-out var(--d) 3 both}
+@keyframes scrub{0%,100%{transform:translateX(0)}50%{transform:translateX(-150px)}}
+.pace{animation:pace 1.6s ease-in-out var(--d) 2 both}
+@keyframes pace{0%,100%{transform:translateX(0)}50%{transform:translateX(120px)}}
+.march{stroke-dasharray:22 18;animation:march .8s linear var(--d) infinite both}
+@keyframes march{to{stroke-dashoffset:-40}}
+.bob{animation:bob 1.2s ease-in-out var(--d) infinite both}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.strike{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .3s ease-out var(--d) both}
+#replay{position:fixed;right:16px;bottom:16px;z-index:9;font:700 16px sans-serif;padding:10px 16px;border-radius:20px;border:0;background:#fff;cursor:pointer}
+.render #replay{display:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="brand">에이로그원 · 살림 진짜 이유</div>
+  <div class="ep">EP.01</div>
+</div></div>
+<button id="replay" onclick="location.reload()">다시 보기 ↻</button>
+
+<svg width="0" height="0" style="position:absolute">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+</svg>
+
+<script>
+/* ===== 타임라인 (초) ===== */
+const SCENES=[
+ {s:0,   e:4.2},   // 0 후킹
+ {s:4.2, e:9.4},   // 1 기름
+ {s:9.4, e:14.6},  // 2 수세미
+ {s:14.6,e:19.8},  // 3 건조대
+ {s:19.8,e:24.4},  // 4 위로
+ {s:24.4,e:32}     // 5 해결 + 댓글 유도
+];
+const TOTAL=32;
+const ST='stroke="#2B2B2B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"';
+const v=(t)=>`--d:${t.toFixed(2)}s`;
+
+/* ===== 캐릭터 (로아) — 모든 장면에서 같은 위치·같은 모습 ===== */
+function roa(mood,pose,t,extraCls=''){
+  const eyes={
+    shock:`<circle cx="-30" cy="-398" r="12" fill="#2B2B2B"/><circle cx="30" cy="-398" r="12" fill="#2B2B2B"/>`,
+    sad:`<circle cx="-30" cy="-392" r="8" fill="#2B2B2B"/><circle cx="30" cy="-392" r="8" fill="#2B2B2B"/><path d="M-52 -428 L-14 -416 M52 -428 L14 -416" fill="none" ${ST} stroke-width="6"/>`,
+    tired:`<path d="M-46 -394 Q-30 -386 -14 -394 M14 -394 Q30 -386 46 -394" fill="none" ${ST} stroke-width="6"/><path d="M-50 -404 L-10 -404 M10 -404 L50 -404" fill="none" ${ST} stroke-width="5"/>`,
+    sweat:`<circle cx="-30" cy="-395" r="8" fill="#2B2B2B"/><circle cx="30" cy="-395" r="8" fill="#2B2B2B"/>`,
+    happy:`<path d="M-46 -390 Q-30 -410 -14 -390 M14 -390 Q30 -410 46 -390" fill="none" ${ST} stroke-width="6"/>`
+  }[mood];
+  const mouth={
+    shock:`<ellipse cx="0" cy="-350" rx="16" ry="22" fill="#B5473A" ${ST} stroke-width="5"/>`,
+    sad:`<path d="M-20 -345 Q0 -362 20 -345" fill="none" ${ST} stroke-width="6"/>`,
+    tired:`<path d="M-18 -350 Q-9 -358 0 -350 Q9 -342 18 -350" fill="none" ${ST} stroke-width="5"/>`,
+    sweat:`<path d="M-20 -350 L20 -350" fill="none" ${ST} stroke-width="6"/>`,
+    happy:`<path d="M-26 -358 Q0 -326 26 -358 Z" fill="#B5473A" ${ST} stroke-width="5"/>`
+  }[mood];
+  const drop=(mood==='shock'||mood==='sweat')?`<path class="pop" style="${v(t+.5)}" d="M108 -455 Q92 -425 108 -412 Q124 -425 108 -455 Z" fill="#9CC9E8" ${ST} stroke-width="5"/>`:'';
+  const arms={
+    down:`<path d="M-62 -290 Q-110 -200 -100 -130 M62 -290 Q110 -200 100 -130" fill="none" ${ST}/>`,
+    scrub:`<path d="M-62 -290 Q-110 -200 -100 -130 M62 -290 Q140 -240 200 -230" fill="none" ${ST}/>`,
+    up:`<path d="M-62 -290 Q-120 -360 -130 -440 M62 -290 Q120 -360 130 -440" fill="none" ${ST}/><circle cx="-130" cy="-448" r="16" fill="#FFE8D6" ${ST} stroke-width="5"/><circle cx="130" cy="-448" r="16" fill="#FFE8D6" ${ST} stroke-width="5"/>`,
+    hug:`<path d="M-62 -290 Q-60 -200 -10 -215 M62 -290 Q60 -200 10 -215" fill="none" ${ST}/>`
+  }[pose];
+  const heart=pose==='hug'?`<path class="pop" style="${v(t+.6)}" d="M0 -180 C-70 -230 -70 -300 -20 -300 C-5 -300 0 -285 0 -278 C0 -285 5 -300 20 -300 C70 -300 70 -230 0 -180 Z" fill="#F48C8C" ${ST} stroke-width="6"/>`:'';
+  return `<g transform="translate(270 840) scale(1.25)" filter="url(#rough)">
+   <g class="pop ${extraCls}" style="${v(t)}">
+    <path d="M-40 -62 L-42 -4 M40 -62 L42 -4" fill="none" ${ST}/>
+    <ellipse cx="-50" cy="0" rx="26" ry="12" fill="#2B2B2B"/><ellipse cx="50" cy="0" rx="26" ry="12" fill="#2B2B2B"/>
+    <path d="M-62 -305 L62 -305 L112 -60 L-112 -60 Z" fill="#F6C9B4" ${ST}/>
+    <path d="M-48 -275 L48 -275 L78 -82 L-78 -82 Z" fill="#BFE3D0" ${ST} stroke-width="6"/>
+    <path d="M-30 -170 L30 -170 L28 -120 L-28 -120 Z" fill="none" ${ST} stroke-width="5"/>
+    ${arms}
+    <circle cx="0" cy="-395" r="88" fill="#FFE8D6" ${ST}/>
+    <path d="M-96 -360 Q-108 -490 0 -492 Q108 -490 96 -360 L80 -362 Q78 -430 20 -448 Q-40 -420 -80 -362 Z" fill="#3A302A" ${ST} stroke-width="6"/>
+    <ellipse cx="-52" cy="-362" rx="16" ry="9" fill="#F7A9A0"/><ellipse cx="52" cy="-362" rx="16" ry="9" fill="#F7A9A0"/>
+    ${eyes}${mouth}${drop}${heart}
+   </g></g>`;
+}
+
+/* ===== 장면별 그림 ===== */
+function counter(t){ // 고정 환경: 조리대 라인 (모든 장면 동일 위치)
+  return `<g filter="url(#rough)"><rect class="fade" style="${v(t)}" x="-20" y="850" width="1120" height="60" fill="#EADFCB"/>
+  <path class="dr" pathLength="1" style="${v(t)};--dur:.5s" d="M-20 850 L1100 850" fill="none" ${ST}/></g>`;
+}
+function ill(i,t){
+  const S=SCENES[i].s;
+  if(i===0){ // 후킹: 산더미 그릇 + 시계 10→40
+    let plates='';for(let k=0;k<7;k++){plates+=`<ellipse class="pop" style="${v(S+.6+k*.12)}" cx="${780+(k%2?14:-12)}" cy="${700-k*40}" rx="150" ry="30" fill="#fff" ${ST} stroke-width="6"/>`}
+    return `${counter(S)}<g filter="url(#rough)">
+     <path class="dr" pathLength="1" style="${v(S+.2)}" d="M560 720 L1010 720 L970 850 L600 850 Z" fill="#DDE7EE" ${ST}/>
+     <path class="dr" pathLength="1" style="${v(S+.3)}" d="M960 720 L960 560 Q960 520 920 520 L880 520" fill="none" ${ST} stroke-width="12"/>
+     ${plates}
+     <circle class="dr" pathLength="1" style="${v(S+.4)}" cx="840" cy="150" r="100" fill="#fff" ${ST}/>
+     <g transform="translate(840 150)"><g class="spin" style="${v(S+1)}"><path d="M0 0 L0 -70" ${ST} stroke-width="9"/></g></g>
+     <path d="M840 150 L890 150" ${ST} stroke-width="9"/>
+     <text x="660" y="320" font-family="Gaegu" font-size="66" class="fade" style="${v(S+1)}">10분</text>
+     <path class="strike" pathLength="1" style="${v(S+2)}" d="M650 300 L790 296" ${ST} stroke="#E5533D" stroke-width="9" fill="none"/>
+     <text x="820" y="330" font-family="Gaegu" font-size="96" fill="#E5533D" class="pop" style="${v(S+2.3)}">40분!</text>
+    </g>${roa('shock','down',S+.3)}`;
+  }
+  if(i===1){ // 기름 굳음 → 두 번
+    const blobs=[[700,400,'M0 0 q30 -26 60 0 q20 30 -10 44 q-40 10 -50 -44z'],[820,440,'M0 0 q40 -20 56 10 q4 34 -36 30 q-30 -6 -20 -40z'],[760,480,'M0 0 q26 -14 44 4 q8 26 -20 26 q-30 0 -24 -30z'],[880,380,'M0 0 q22 -18 40 0 q10 22 -14 30 q-30 2 -26 -30z']];
+    return `${counter(S)}<g filter="url(#rough)">
+     <ellipse class="dr" pathLength="1" style="${v(S+.3)}" cx="790" cy="440" rx="250" ry="130" fill="#fff" ${ST}/>
+     <ellipse class="dr" pathLength="1" style="${v(S+.5)}" cx="790" cy="440" rx="160" ry="78" fill="none" ${ST} stroke-width="5"/>
+     ${blobs.map((b,k)=>`<g transform="translate(${b[0]} ${b[1]})"><path class="pop" style="${v(S+1+k*.2)}" d="${b[2]}" fill="#F2C94C" ${ST} stroke-width="5"/></g>`).join('')}
+     <text x="590" y="250" font-family="Gaegu" font-size="70" class="pop" style="${v(S+1.9)}">기름이 굳음!</text>
+     <g class="pop" style="${v(S+2.6)}"><rect x="830" y="640" width="170" height="90" rx="16" fill="#9ED36A" ${ST}/><rect x="830" y="640" width="170" height="34" rx="12" fill="#F2D94C" ${ST} stroke-width="5"/></g>
+     <text x="620" y="720" font-family="Gaegu" font-size="110" fill="#E5533D" class="pop" style="${v(S+3.1)}">×2</text>
+    </g>${roa('sad','scrub',S+.2)}`;
+  }
+  if(i===2){ // 낡은 수세미 ×3
+    return `${counter(S)}<g filter="url(#rough)">
+     <ellipse class="dr" pathLength="1" style="${v(S+.3)}" cx="780" cy="700" rx="240" ry="70" fill="#fff" ${ST}/>
+     <g class="scrub" style="${v(S+1.5)}"><g class="pop" style="${v(S+.7)}">
+       <path d="M720 560 L900 570 L905 620 L715 615 Z" fill="#C9C08A" ${ST}/>
+       <circle cx="760" cy="590" r="7" fill="#2B2B2B"/><circle cx="800" cy="598" r="5" fill="#2B2B2B"/><circle cx="850" cy="588" r="8" fill="#2B2B2B"/>
+       <path d="M790 568 L806 590 L796 612" fill="none" ${ST} stroke-width="4"/>
+     </g></g>
+     <text x="640" y="440" font-family="Gaegu" font-size="64" class="pop" style="${v(S+1)}">납작·거품 없음</text>
+     <text x="600" y="300" font-family="Gaegu" font-size="96" fill="#E5533D" class="pop" style="${v(S+1.6)}">1</text>
+     <text x="760" y="300" font-family="Gaegu" font-size="96" fill="#E5533D" class="pop" style="${v(S+2.1)}">2</text>
+     <text x="920" y="300" font-family="Gaegu" font-size="96" fill="#E5533D" class="pop" style="${v(S+2.6)}">3번!</text>
+    </g>${roa('tired','scrub',S+.2)}`;
+  }
+  if(i===3){ // 건조대 꽉 → 왔다 갔다
+    let rp='';for(let k=0;k<7;k++){rp+=`<ellipse class="pop" style="${v(S+.6+k*.1)}" cx="${660+k*50}" cy="560" rx="22" ry="120" fill="#fff" ${ST} stroke-width="5"/>`}
+    return `${counter(S)}<g filter="url(#rough)">
+     <path class="dr" pathLength="1" style="${v(S+.3)};--dur:.8s" d="M620 700 L1020 700 M640 700 L640 450 M1000 700 L1000 450 M620 640 L1020 640" fill="none" ${ST}/>
+     ${rp}
+     <g transform="rotate(-24 840 400)"><g class="pop" style="${v(S+1.4)}"><path d="M800 330 L880 330 L870 420 L810 420 Z" fill="#9CC9E8" ${ST}/></g></g>
+     <text x="880" y="300" font-family="Gaegu" font-size="70" fill="#E5533D" class="pop" style="${v(S+1.7)}">휘청!</text>
+     <path class="march fade" style="${v(S+2)}" d="M420 260 Q560 140 700 260" fill="none" ${ST} stroke-width="8"/>
+     <path class="march fade" style="${v(S+2)}" d="M700 320 Q560 420 420 320" fill="none" ${ST} stroke-width="8"/>
+     <text x="430" y="130" font-family="Gaegu" font-size="62" class="pop" style="${v(S+2.2)}">왔다 갔다…</text>
+    </g><g class="pace" style="${v(S+2)}">${roa('sweat','down',S+.2)}</g>`;
+  }
+  if(i===4){ // 위로
+    let sp='';[[640,260],[940,200],[960,640],[560,560],[1000,420]].forEach((p,k)=>{sp+=`<path class="pop" style="${v(S+.8+k*.18)}" d="M${p[0]} ${p[1]-40} L${p[0]+10} ${p[1]-10} L${p[0]+40} ${p[1]} L${p[0]+10} ${p[1]+10} L${p[0]} ${p[1]+40} L${p[0]-10} ${p[1]+10} L${p[0]-40} ${p[1]} L${p[0]-10} ${p[1]-10} Z" fill="#FFE27A" ${ST} stroke-width="5"/>`});
+    return `${counter(S)}<circle class="pop" style="${v(S+.1)}" cx="270" cy="460" r="330" fill="#FDE3DE"/>
+     <g filter="url(#rough)">${sp}
+     <text x="600" y="420" font-family="Gaegu" font-size="78" class="pop" style="${v(S+1.6)}">순서가</text>
+     <text x="600" y="510" font-family="Gaegu" font-size="78" class="pop" style="${v(S+1.9)}">꼬였을 뿐!</text></g>
+     <g class="bob" style="${v(S+1)}">${roa('happy','hug',S+.2)}</g>`;
+  }
+  if(i===5){ // 해결 2가지 + 댓글
+    return `${counter(S)}<g filter="url(#rough)">
+     <g class="pop" style="${v(S+.6)}">
+       <path d="M560 180 L1010 180 L975 360 L595 360 Z" fill="#DDE7EE" ${ST}/>
+       <path d="M585 240 Q640 220 690 240 T790 240 T890 240 T990 240" fill="none" stroke="#5DA9D9" stroke-width="8" stroke-linecap="round"/>
+       <path d="M690 300 Q780 380 870 300 Z" fill="#fff" ${ST} stroke-width="6"/>
+       <circle cx="560" cy="150" r="48" fill="#2B2B2B"/><text x="560" y="170" text-anchor="middle" font-family="Gaegu" font-size="62" fill="#fff">1</text>
+     </g>
+     <text x="610" y="440" font-family="Gaegu" font-size="62" class="pop" style="${v(S+1.2)}">먹자마자 물에 퐁당</text>
+     <g class="pop" style="${v(S+2.6)}">
+       <rect x="600" y="500" width="400" height="230" rx="20" fill="#fff" ${ST}/>
+       <rect x="600" y="500" width="400" height="62" rx="16" fill="#E5533D" ${ST} stroke-width="6"/>
+       <text x="800" y="680" text-anchor="middle" font-family="Gaegu" font-size="96">2~4주</text>
+       <circle cx="560" cy="500" r="48" fill="#2B2B2B"/><text x="560" y="520" text-anchor="middle" font-family="Gaegu" font-size="62" fill="#fff">2</text>
+     </g>
+     <text x="630" y="805" font-family="Gaegu" font-size="62" class="pop" style="${v(S+3.2)}">마다 수세미 교체</text>
+    </g>${roa('happy','up',S+.2)}`;
+  }
+}
+
+/* ===== 제목 + 자막 ===== */
+const TXT=[
+ {title:`<span class="w" style="${v(.15)}">10분 설거지가</span><br><span class="w red" style="${v(.6)}">40분</span><span class="w" style="${v(.8)}">이 되는</span><br><span class="w hl" style="${v(1.1)}">진짜 이유</span>`,
+  sub:'설거지 10분이면 끝날 줄 알았죠?'},
+ {title:`<span class="num" style="${v(SCENES[1].s+.1)}">1</span><span class="w" style="${v(SCENES[1].s+.3)}">쌓아두면</span><br><span class="w hl" style="${v(SCENES[1].s+.7)}">기름이 굳어요</span>`,
+  sub:'식은 기름이 굳어서<br>결국 두 번 닦게 돼요'},
+ {title:`<span class="num" style="${v(SCENES[2].s+.1)}">2</span><span class="w" style="${v(SCENES[2].s+.3)}">낡은 수세미</span><br><span class="w hl" style="${v(SCENES[2].s+.7)}">세 번 문질러요</span>`,
+  sub:'거품도 힘도 없어서<br>같은 곳을 또 문질러요'},
+ {title:`<span class="num" style="${v(SCENES[3].s+.1)}">3</span><span class="w" style="${v(SCENES[3].s+.3)}">건조대가</span><br><span class="w hl" style="${v(SCENES[3].s+.7)}">꽉 차 있어요</span>`,
+  sub:'손 닦고 정리하러<br>중간에 왔다 갔다'},
+ {title:`<span class="w" style="${v(SCENES[4].s+.2)}">당신이</span> <span class="w" style="${v(SCENES[4].s+.45)}">느린 게</span><br><span class="w hl" style="${v(SCENES[4].s+.8)}">아니에요</span>`,
+  sub:'게을러서가 아니라<br>순서가 꼬였을 뿐이에요'},
+ {title:`<span class="w" style="${v(SCENES[5].s+.1)}">50년 살림 고수</span><br><span class="w hl" style="${v(SCENES[5].s+.4)}">엄마 비법 2가지</span>`,
+  sub:'몇 번 해당돼요?<br>댓글로 알려주세요 ↓'}
+];
+
+const stage=document.getElementById('stage');
+SCENES.forEach((sc,i)=>{
+  const d=document.createElement('div');
+  d.className='scene'+(i===SCENES.length-1?' last':'');
+  d.style.cssText=`--start:${sc.s}s;--len:${(i===SCENES.length-1?TOTAL:sc.e)-sc.s}s`;
+  const subT = i===5 ? sc.s+4.2 : sc.s+.4;
+  d.innerHTML=`<div class="title">${TXT[i].title}</div>
+   <svg class="ill" viewBox="0 0 1080 880">${ill(i,sc.s)}</svg>
+   <div class="sub" style="${v(subT)}">${TXT[i].sub}</div>`;
+  stage.appendChild(d);
+});
+
+/* 화면 맞춤 */
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);document.getElementById('wrap').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+/* 녹화용: 특정 시각으로 정지 이동 */
+window.TOTAL=TOTAL;
+window.seek=(t)=>{document.getAnimations().forEach(a=>{a.pause();a.currentTime=t*1000});};
+</script>
+</body>
+</html>
