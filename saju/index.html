@@ -93,6 +93,15 @@ color:#1b1f3b;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 20p
 .dae-detail{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:4px}
 .dae-detail h3{margin:0 0 4px;font-size:16px}
 .dae-detail p{margin:6px 0 0;font-size:14.5px}
+/* 징조·주의 */
+.omen{display:grid;gap:12px}
+.omen .box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.omen h3{margin:0 0 2px;font-size:16px}
+.omen .when{font-size:12px;color:var(--gold);margin-bottom:6px}
+.omen .lab{font-size:13px;font-weight:800;margin:10px 0 4px}
+.omen ul,.dae-detail ul{margin:0;padding-left:18px;font-size:14px}
+.omen li,.dae-detail li{margin:3px 0}
+.dae-detail .lab{font-size:13px;font-weight:800;margin:10px 0 2px}
 /* 분야별 운 */
 .topics{display:grid;gap:10px}
 .topic{display:grid;grid-template-columns:40px 1fr;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -224,6 +233,12 @@ padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;t
     <div class="dae" id="dae" role="list"></div>
     <div class="dae-detail" id="dae-detail"></div>
     <p class="note" id="dae-note"></p>
+  </section>
+
+  <section class="card">
+    <h2>운이 들어올 때 · 징조와 주의사항</h2>
+    <p class="note" id="omen-lead" style="margin:0 0 12px"></p>
+    <div class="omen" id="omen"></div>
   </section>
 
   <section class="card">
@@ -634,6 +649,19 @@ function render(input){
   var days=Math.abs(t-bUtc)/86400000;
   var startAge=Math.max(1,Math.round(days/3));     // 3일 = 1년
   var now=new Date(),age=now.getFullYear()-input.year-((now.getMonth()+1<input.month||(now.getMonth()+1===input.month&&now.getDate()<input.day))?1:0);
+  var OMEN=[
+   {s:['오래 연락 없던 친구·동창에게서 연락이 와요','함께 일하자는 제안이나 모임 초대가 늘어요','혼자 해 보고 싶은 마음, 독립하고 싶은 마음이 강해져요'],
+    c:['돈을 빌려주거나 보증 서는 일은 피하세요','동업은 역할과 돈 나눔을 꼭 문서로 남기세요','고집이 세지기 쉬워 가까운 사람과 다툼을 조심하세요']},
+   {s:['새 아이디어가 자꾸 떠오르고 뭔가 만들고 싶어져요','내 글·영상·솜씨에 반응이 오고 칭찬을 자주 들어요','배우고 싶은 취미나 기술이 생겨요'],
+    c:['말이 앞서기 쉬우니 윗사람 앞에서는 한 번 더 생각하고 말하세요','벌인 일이 많아지니 하나씩 끝맺음부터 하세요','직장·규칙과 부딪히기 쉬우니 그만두기 전에 충분히 준비하세요']},
+   {s:['부업·판매·투자 같은 돈 이야기가 자주 들려와요','작은 수입이 여러 곳에서 들어오기 시작해요','사람을 만나고 거래할 일이 많아져요'],
+    c:['한 번에 크게 번다는 이야기는 의심부터 하세요','들어온 만큼 쓰기 쉬우니 일부는 바로 묶어 두세요','돈 때문에 건강과 가족을 소홀히 하지 마세요']},
+   {s:['승진·이직·새 직책 같은 자리 제안이 들어와요','책임 있는 일을 맡아 달라는 부탁이 늘어요','시험·면접·심사 운이 좋아져요'],
+    c:['책임이 커지는 만큼 스트레스 관리가 꼭 필요해요','윗사람·관청과 주고받는 문서는 꼼꼼히 확인하세요','몸이 보내는 피로 신호를 무시하지 마세요']},
+   {s:['공부하고 싶은 마음이 생기고 자격증·강의가 눈에 들어와요','도와주겠다는 선배·어른이 나타나요','집·문서·계약 이야기가 생겨요'],
+    c:['생각만 많고 실행이 늦어지기 쉬우니 작게라도 바로 시작하세요','도움에만 기대지 말고 결정은 스스로 하세요','늘어지기 쉬우니 잠·식사 같은 생활 리듬을 지키세요']}
+  ];
+  function ul(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
   var DAE_T=['나와 같은 기운의 10년','표현·재능의 10년','재물의 10년','직장·명예의 10년','도움·배움의 10년'];
   var DAE_P=[
    '내 힘으로 밀고 나가는 일이 많아지고, 독립·동업·경쟁이 늘어나는 시기예요. 사람을 얻지만 돈을 빌려주거나 보증 서는 일은 조심하세요.',
@@ -657,7 +685,9 @@ function render(input){
     $('dae-detail').innerHTML='<h3>'+(i===cur?'지금 대운 · ':'')+o.from+'~'+(o.from+9)+'세 · '+Saju.STEMS_H[o.st]+Saju.BRANCHES_H[o.br]+' ('+Saju.STEMS[o.st]+Saju.BRANCHES[o.br]+')</h3>'+
       '<div style="color:var(--gold)">'+starStr(o.stars)+'</div>'+
       '<p><b>'+DAE_T[o.rs]+'</b> — '+DAE_P[o.rs]+'</p>'+
-      (o.rb!==o.rs?'<p style="color:var(--muted)">뒤 5년쯤은 '+REL_NAME[o.rb]+'이 더 강해져요.</p>':'');
+      (o.rb!==o.rs?'<p style="color:var(--muted)">뒤 5년쯤은 '+REL_NAME[o.rb]+'이 더 강해져요.</p>':'')+
+      '<div class="lab">🔔 이런 일이 생기면 이 운이 들어온 거예요</div>'+ul(OMEN[o.rs].s.slice(0,2))+
+      '<div class="lab">⚠️ 주의할 점</div>'+ul(OMEN[o.rs].c.slice(0,2));
   }
   $('dae').innerHTML=list.map(function(o,i){
     return '<button type="button" role="listitem" data-i="'+i+'" class="'+(i===cur?'now':'')+'"><div class="ag">'+o.from+'세</div>'+
@@ -669,6 +699,18 @@ function render(input){
   showDae(pick);
   var curBtn=$('dae').children[pick];if(curBtn)$('dae').scrollLeft=Math.max(0,curBtn.offsetLeft-$('dae').clientWidth/2+33);
   $('dae-note').textContent=(input.gender==='M'?'남성':'여성')+'·'+(yangYear?'양':'음')+'의 해에 태어나 대운이 '+(forward?'순서대로':'거꾸로')+' 흘러요. 첫 대운은 '+startAge+'세(태어난 날부터 '+(forward?'다음':'이전')+' 절기까지 '+Math.round(days)+'일 ÷ 3)부터 시작해요. 칸을 누르면 그 10년 풀이를 볼 수 있어요.'+(input.hour===null?' 태어난 시간을 모르면 시작 나이가 1년쯤 다를 수 있어요.':'');
+
+  /* ── 운이 들어올 때: 내 사주에 필요한 기운 2가지 ── */
+  var rc0=[0,0,0,0,0];chars.forEach(function(e){rc0[rel(e)]++});
+  var need2=(strong?[1,2,3]:[4,0]).slice().sort(function(a,b){return rc0[a]-rc0[b]}).slice(0,2);
+  $('omen-lead').innerHTML='내 사주에는 <b style="color:var(--gold)">'+need2.map(function(x){return REL_NAME[x]}).join('</b>과 <b style="color:var(--gold)">')+'</b>이 들어올 때 운이 열려요. 아래 징조가 보이면 기회로 잡고, 주의사항은 꼭 챙기세요.';
+  $('omen').innerHTML=need2.map(function(x){
+    var nx=list.filter(function(o){return o.from+9>=age&&(o.rs===x||o.rb===x)})[0];
+    var when=nx?(nx.from<=age?'지금 대운('+nx.from+'~'+(nx.from+9)+'세)에 이 기운이 들어와 있어요':'다음에 크게 들어오는 대운: '+nx.from+'~'+(nx.from+9)+'세'):'남은 대운에서는 이 기운이 약해요. 해마다 들어오는 운에서 챙겨 보세요';
+    return '<div class="box"><h3>'+REL_NAME[x]+'이 들어올 때</h3><div class="when">📅 '+when+'</div>'+
+      '<div class="lab">🔔 징조 — 이런 일이 생겨요</div>'+ul(OMEN[x].s)+
+      '<div class="lab">⚠️ 주의사항</div>'+ul(OMEN[x].c)+'</div>';
+  }).join('');
 
   /* ── 분야별 운세 ── */
   var rc=[0,0,0,0,0];chars.forEach(function(e){rc[rel(e)]++});
