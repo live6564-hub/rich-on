@@ -80,6 +80,28 @@ color:#1b1f3b;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 20p
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .tag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink);background:var(--bg2)}
 .life{display:grid;gap:12px}
+/* 대운 */
+.dae{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.dae button{flex:0 0 66px;scroll-snap-align:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 2px;color:var(--ink);cursor:pointer;text-align:center}
+.dae button.now{border:2px solid var(--gold)}
+.dae button.sel{background:#2a3062}
+.dae .ag{font-size:12px;color:var(--muted)}
+.dae .gz{font-family:"Noto Serif KR","Batang",serif;font-size:22px;font-weight:800;line-height:1.2;margin:2px 0}
+.dae .gz span{display:block}
+.dae .s{font-size:10px;color:var(--gold);letter-spacing:-1px}
+.dae .tag-now{display:block;font-size:10px;color:#1b1f3b;background:var(--gold);border-radius:999px;margin:4px 6px 0}
+.dae-detail{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:4px}
+.dae-detail h3{margin:0 0 4px;font-size:16px}
+.dae-detail p{margin:6px 0 0;font-size:14.5px}
+/* 분야별 운 */
+.topics{display:grid;gap:10px}
+.topic{display:grid;grid-template-columns:40px 1fr;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.topic .ic{font-size:26px;text-align:center;line-height:40px}
+.topic .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.topic .nm{font-weight:800;font-size:15.5px}
+.topic .st{color:var(--gold);font-size:14px;white-space:nowrap}
+.topic p{margin:4px 0 0;font-size:14px}
+.topic .src{font-size:12px;color:var(--muted);margin-top:4px}
 .life .p{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
 .life .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
 .life .nm{font-weight:800;font-size:16px}.life .nm small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
@@ -195,6 +217,19 @@ padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;t
     <h2>초년 · 중년 · 말년운</h2>
     <div class="life" id="life"></div>
     <p class="note" id="life-note"></p>
+  </section>
+
+  <section class="card">
+    <h2>대운 · 10년마다 바뀌는 큰 운</h2>
+    <div class="dae" id="dae" role="list"></div>
+    <div class="dae-detail" id="dae-detail"></div>
+    <p class="note" id="dae-note"></p>
+  </section>
+
+  <section class="card">
+    <h2>분야별 운세</h2>
+    <div class="topics" id="topics"></div>
+    <p class="note">사주 여덟 글자 겉에 드러난 글자만 세어 본 간단 풀이예요. 지장간(땅속에 숨은 글자)까지 보면 달라질 수 있어요.</p>
   </section>
 
   <section class="card text">
@@ -584,6 +619,105 @@ function render(input){
       '<span class="kw">#'+L.k+'</span><p>'+L.t+'</p><div class="src">근거: '+o.src+' → '+REL_NAME[R.rel]+'</div></div>';
   }).join('');
   $('life-note').textContent='나를 나타내는 글자('+Saju.STEMS_H[dm]+')의 기운이 '+(strong?'센 편이라 힘을 써 줄 재능·재물·직장 기운이':'약한 편이라 나를 받쳐 줄 같은 기운·도움 기운이')+' 들어오는 시기에 별이 많아요.'+(hourKnown?'':' 태어난 시간을 모르면 말년운은 일지로 대신 봐서 정확도가 떨어져요.');
+
+
+  /* ── 대운 (10년마다 바뀌는 큰 운) ── */
+  var yangYear=r.pillars.year.stem%2===0;          // 갑·병·무·경·임 해 = 양
+  var forward=(yangYear&&input.gender==='M')||(!yangYear&&input.gender==='F'); // 양남음녀 순행
+  var bUtc=Date.UTC(input.year,input.month-1,input.day,input.hour===null?12:input.hour,input.hour===null?0:input.minute)-9*3600000;
+  var lon0=Saju.sunLongitude(bUtc);
+  // 다음(또는 이전) 절기: 황경 15°+30°×n
+  var target=forward?Math.floor((lon0-15)/30+1)*30+15:Math.floor((lon0-15)/30)*30+15;
+  target=((target%360)+360)%360;
+  var t=bUtc+(((target-lon0+540)%360)-180)/0.9856*86400000;
+  for(var it=0;it<6;it++){var dl=((target-Saju.sunLongitude(t)+540)%360)-180;t+=dl/0.9856*86400000;}
+  var days=Math.abs(t-bUtc)/86400000;
+  var startAge=Math.max(1,Math.round(days/3));     // 3일 = 1년
+  var now=new Date(),age=now.getFullYear()-input.year-((now.getMonth()+1<input.month||(now.getMonth()+1===input.month&&now.getDate()<input.day))?1:0);
+  var DAE_T=['나와 같은 기운의 10년','표현·재능의 10년','재물의 10년','직장·명예의 10년','도움·배움의 10년'];
+  var DAE_P=[
+   '내 힘으로 밀고 나가는 일이 많아지고, 독립·동업·경쟁이 늘어나는 시기예요. 사람을 얻지만 돈을 빌려주거나 보증 서는 일은 조심하세요.',
+   '새로운 일을 벌이고 재능을 드러내기 좋은 시기예요. 콘텐츠·기술·말솜씨로 이름을 알리고, 자녀나 후배 일로 바빠지기도 해요.',
+   '돈의 흐름이 커지고 사업·투자 기회가 찾아오는 시기예요. 크게 벌 수 있는 만큼 무리한 확장은 피하고 지키는 힘을 함께 기르세요.',
+   '직장·조직에서 자리와 책임이 커지는 시기예요. 승진·이직·자격 같은 변화가 있고, 규칙을 잘 지킬수록 명예가 따라와요.',
+   '공부·자격증·문서 운이 좋고 귀인의 도움을 받는 시기예요. 배움에 투자하면 다음 10년의 큰 밑천이 돼요.'
+  ];
+  var dmStem=r.pillars.month,list=[];
+  for(var n=1;n<=9;n++){
+    var st=((dmStem.stem+(forward?n:-n))%10+10)%10,br=((dmStem.branch+(forward?n:-n))%12+12)%12;
+    var rs=rel(Saju.STEM_EL[st]),rb=rel(Saju.BRANCH_EL[br]);
+    var sc=(good(rs)?1:0)+(good(rb)?1:0);
+    list.push({from:startAge+(n-1)*10,st:st,br:br,rs:rs,rb:rb,stars:[2,4,5][sc]-(sc===1&&!good(rs)?1:0)});
+  }
+  var cur=-1;list.forEach(function(o,i){if(age>=o.from&&age<o.from+10)cur=i});
+  function starStr(n){return '★★★★★'.slice(0,n)+'<span style="opacity:.25">'+'★★★★★'.slice(n)+'</span>'}
+  function showDae(i){
+    var o=list[i];
+    [].forEach.call($('dae').children,function(b,j){b.classList.toggle('sel',j===i)});
+    $('dae-detail').innerHTML='<h3>'+(i===cur?'지금 대운 · ':'')+o.from+'~'+(o.from+9)+'세 · '+Saju.STEMS_H[o.st]+Saju.BRANCHES_H[o.br]+' ('+Saju.STEMS[o.st]+Saju.BRANCHES[o.br]+')</h3>'+
+      '<div style="color:var(--gold)">'+starStr(o.stars)+'</div>'+
+      '<p><b>'+DAE_T[o.rs]+'</b> — '+DAE_P[o.rs]+'</p>'+
+      (o.rb!==o.rs?'<p style="color:var(--muted)">뒤 5년쯤은 '+REL_NAME[o.rb]+'이 더 강해져요.</p>':'');
+  }
+  $('dae').innerHTML=list.map(function(o,i){
+    return '<button type="button" role="listitem" data-i="'+i+'" class="'+(i===cur?'now':'')+'"><div class="ag">'+o.from+'세</div>'+
+      '<div class="gz"><span style="color:'+EL_COLOR[Saju.STEM_EL[o.st]]+'">'+Saju.STEMS_H[o.st]+'</span><span style="color:'+EL_COLOR[Saju.BRANCH_EL[o.br]]+'">'+Saju.BRANCHES_H[o.br]+'</span></div>'+
+      '<div class="s">'+'★'.repeat(o.stars)+'</div>'+(i===cur?'<span class="tag-now">지금</span>':'')+'</button>';
+  }).join('');
+  $('dae').onclick=function(e){var b=e.target.closest('button');if(b)showDae(+b.dataset.i)};
+  var pick=cur>=0?cur:(age<startAge?0:list.length-1);
+  showDae(pick);
+  var curBtn=$('dae').children[pick];if(curBtn)$('dae').scrollLeft=Math.max(0,curBtn.offsetLeft-$('dae').clientWidth/2+33);
+  $('dae-note').textContent=(input.gender==='M'?'남성':'여성')+'·'+(yangYear?'양':'음')+'의 해에 태어나 대운이 '+(forward?'순서대로':'거꾸로')+' 흘러요. 첫 대운은 '+startAge+'세(태어난 날부터 '+(forward?'다음':'이전')+' 절기까지 '+Math.round(days)+'일 ÷ 3)부터 시작해요. 칸을 누르면 그 10년 풀이를 볼 수 있어요.'+(input.hour===null?' 태어난 시간을 모르면 시작 나이가 1년쯤 다를 수 있어요.':'');
+
+  /* ── 분야별 운세 ── */
+  var rc=[0,0,0,0,0];chars.forEach(function(e){rc[rel(e)]++});
+  var F=input.gender==='F';
+  var GUI=[[1,7],[0,8],[11,9],[11,9],[1,7],[0,8],[2,6],[2,6],[5,3],[5,3]]; // 천을귀인: 일간별 지지
+  var branches=['year','month','day','hour'].filter(function(k){return P[k]}).map(function(k){return P[k].branch});
+  var hasGui=branches.some(function(b){return GUI[dm].indexOf(b)>=0});
+  var T=[
+   {ic:'💰',nm:'재물운',n:rc[2],r:2,what:'재물 글자',t:[
+    '재물 글자가 겉으로 드러나 있지 않아, 큰돈이 한 번에 오기보다 실력과 기술로 꾸준히 버는 타입이에요. 자동으로 모이는 저축 구조를 만들면 재물이 쌓여요.',
+    '재물 기운이 알맞게 있어 벌고 쓰는 감각이 좋아요. 수입원을 하나 더 만들면 크게 불어날 수 있어요.',
+    '재물 기운이 많아 돈이 들어오는 길이 여러 갈래예요. 그만큼 나가는 길도 많으니 지출 관리와 신중한 투자가 핵심이에요.']},
+   {ic:'💕',nm:'애정운',n:rc[F?3:2],r:F?3:2,what:F?'연인·남편 글자':'연인·아내 글자',t:[
+    '연인을 뜻하는 글자가 드러나 있지 않아, 인연을 늦게 만나거나 마음이 통하는 사람을 오래 고르는 편이에요. 일과 취미 속에서 자연스럽게 인연이 와요.',
+    '인연의 기운이 알맞게 있어 한 사람과 깊고 안정적인 관계를 만들어 가요. 표현을 아끼지 않으면 사랑이 더 단단해져요.',
+    '이성에게 인기가 많고 인연의 기회가 자주 찾아와요. 선택이 중요하니 서두르기보다 오래 지켜보고 결정하세요.']},
+   {ic:'🤝',nm:'귀인운',n:rc[4],r:4,what:'도움 글자',bonus:hasGui,t:[
+    '혼자 힘으로 길을 여는 자수성가형이에요. 먼저 베풀어 둔 인연이 훗날 귀인으로 돌아와요.',
+    '어려울 때 손 내밀어 주는 사람이 곁에 있어요. 스승·선배와의 인연을 소중히 하면 기회가 열려요.',
+    '윗사람과 주변의 도움을 많이 받는 복이 있어요. 받은 만큼 나누면 귀인이 끊이지 않아요.']},
+   {ic:'👶',nm:'자식운',n:rc[F?1:3],r:F?1:3,what:'자녀 글자',t:[
+    '자녀를 뜻하는 글자가 드러나 있지 않아, 자녀와의 인연이 늦거나 자녀가 일찍 독립해 제 길을 가는 편이에요. 간섭보다 믿어 주는 것이 복이 돼요.',
+    '자녀와 정이 깊고 서로 의지가 되는 관계예요. 함께하는 시간을 꾸준히 만들면 자녀 복이 커져요.',
+    '자녀에 대한 관심과 애정이 큰 만큼 걱정도 많을 수 있어요. 한 걸음 물러서 지켜보면 자녀가 더 크게 자라요.']},
+   {ic:'👪',nm:'부모운',n:rc[4]+(rc[2]?1:0),r:4,what:'부모 글자(도움·재물)',t:[
+    '부모님의 도움보다 스스로 일어서는 힘이 강한 사주예요. 일찍 독립할수록 운이 좋아지고, 효도는 마음 표현부터 시작하면 돼요.',
+    '부모님의 사랑과 보살핌을 받은 기운이 있어요. 부모님의 조언이 중요한 고비마다 길잡이가 돼요.',
+    '부모님의 관심과 도움이 큰 편이에요. 고마운 만큼 기대는 마음도 커질 수 있으니, 내 결정은 내가 하는 연습이 필요해요.']},
+   {ic:'👫',nm:'형제운',n:rc[0],r:0,what:'형제 글자',t:[
+    '형제·자매의 도움보다 혼자 해내는 일이 많아요. 형제가 있어도 각자 독립적으로 살며 적당한 거리를 두는 것이 좋아요.',
+    '형제·자매와 서로 의지하며 지내는 편이에요. 집안일을 서로 나눠 맡으면 우애가 오래가요.',
+    '형제·자매와 인연이 깊지만, 경쟁하거나 돈 문제로 부딪힐 수 있어요. 돈 거래만 조심하면 든든한 내 편이에요.']},
+   {ic:'🧑‍🤝‍🧑',nm:'친구운',n:rc[0]+rc[1],r:0,what:'친구·사교 글자',t:[
+    '넓은 인맥보다 소수의 깊은 친구와 오래가는 타입이에요. 한두 명의 진짜 친구가 평생의 재산이에요.',
+    '친구 관계가 고르고 원만해요. 모임에서 분위기를 잘 맞추고, 좋은 정보도 친구를 통해 들어와요.',
+    '친구가 많고 사람을 좋아하는 인기형이에요. 다만 친구 때문에 돈과 시간이 새기 쉬우니 선을 지키는 것이 좋아요.']}
+  ];
+  $('topics').innerHTML=T.map(function(o){
+    var lv=o.n===0?0:(o.n<=2?1:2);
+    var st=[3,3,4][lv];
+    if(o.n>0)st+=good(o.r)?1:-1; // 나에게 필요한 기운이면 +1, 넘치는 기운이면 -1
+    if(o.bonus)st++;
+    st=Math.max(2,Math.min(5,st));
+    var ADV={'재물운':'돈 욕심을 내기보다 실력부터 쌓으면 재물이 따라와요.','애정운':'상대에게 맞추느라 지치지 않도록 내 마음도 꼭 챙기세요.','귀인운':'도움에만 기대기보다 스스로 결정하는 연습이 필요해요.','자식운':'자녀 걱정에 마음을 너무 쓰지 않도록 나를 위한 시간도 꼭 지키세요.','부모운':'부모님께 기대는 마음을 조금 내려놓으면 더 단단해져요.','형제운':'형제와 돈 거래만 조심하면 관계가 편안해요.','친구운':'모임과 약속을 조금 줄이고 나에게 집중하면 운이 살아나요.'};
+    var fit=o.n===0?'':(good(o.r)?' <b>내 사주에 꼭 필요한 기운</b>이라 복이 큰 편이에요.':' 다만 내 사주에는 이미 넉넉한 기운이라 <b>'+ADV[o.nm]+'</b>');
+    var extra=fit+(o.bonus?' 사주에 <b>천을귀인</b>(하늘이 돕는 글자)이 있어 위기 때 뜻밖의 도움을 받는 운이에요.':'');
+    return '<div class="topic"><div class="ic" aria-hidden="true">'+o.ic+'</div><div><div class="top"><span class="nm">'+o.nm+'</span><span class="st" aria-label="별 '+st+'개">'+starStr(st)+'</span></div>'+
+      '<p>'+o.t[lv]+extra+'</p><div class="src">근거: '+o.what+' '+o.n+'개'+(o.bonus?' + 천을귀인':'')+'</div></div></div>';
+  }).join('');
 
   // 부족한 기운 (가장 적은 것 중 하나)
   var need=weak.indexOf((dmEl+4)%5)>=0?(dmEl+4)%5:weak[0]; // 나를 돕는 기운이 부족하면 우선
