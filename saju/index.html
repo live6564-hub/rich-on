@@ -97,7 +97,7 @@ color:#1b1f3b;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 20p
 .btn.today{margin-top:10px}
 .dnav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
 .dnav button{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;height:40px;min-width:44px;font-size:15px;cursor:pointer}
-.dnav .dt{flex:1;text-align:center;font-weight:800;font-size:16px}
+.dnav .dt{flex:1;min-width:0;text-align:center;font-weight:800;font-size:clamp(14px,4.3vw,16px)}
 .dnav .dt small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
 .dnav .reset{min-width:auto;padding:0 10px;font-size:13px}
 .tbig{text-align:center;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -625,9 +625,9 @@ function render(input,quiet){
   })});
 
   var max=Math.max.apply(null,r.elements),min=Math.min.apply(null,r.elements);
-  var strong=[],weak=[];
-  r.elements.forEach(function(n,i){if(n===max&&max>=3)strong.push(EL[i]);if(n===min)weak.push(i)});
-  var note=strong.length?strong.join('·')+' 기운이 강한 편이에요. ':'다섯 기운이 비교적 고르게 퍼져 있어요. ';
+  var many=[],weak=[];
+  r.elements.forEach(function(n,i){if(n===max&&max>=3)many.push(EL[i]);if(n===min)weak.push(i)});
+  var note=many.length?many.join('·')+' 기운이 강한 편이에요. ':'다섯 기운이 비교적 고르게 퍼져 있어요. ';
   if(!r.hourKnown)note+='태어난 시간을 모르면 여섯 글자로만 봐서 실제와 조금 다를 수 있어요.';
   $('balance-note').textContent=note;
 
@@ -841,7 +841,7 @@ function fromHash(){
   if(!m)return null;
   var t=m[4]==='x'?null:m[4].split('-').map(Number);
   var x={name:'',gender:m[6],year:+m[1],month:+m[2],day:+m[3],hour:t?t[0]:null,minute:t?t[1]:0,fix:m[5]==='1'};
-  if(x.year<1900||x.year>2099||x.month<1||x.month>12||x.day<1||x.day>31||(t&&(t[0]>23||t[1]>59)))return null;
+  if(x.year<1900||x.year>2099||x.month<1||x.month>12||!validDate(x.year,x.month,x.day)||(t&&(t[0]>23||t[1]>59)))return null;
   return x;
 }
 
@@ -881,7 +881,7 @@ function showToday(){
   stars=Math.max(1,Math.min(5,stars));
   $('today-title').textContent=(CTX.name?CTX.name+'님의 ':'')+(isToday?'오늘의 운세':'그날의 운세');
   $('d-label').innerHTML=y+'년 '+m+'월 '+d+'일 ('+WD[tDate.getDay()]+')<small>'+(isToday?'오늘 · 누른 날짜가 저절로 들어가요':'◀ ▶ 로 날짜를 바꿀 수 있어요')+'</small>';
-  $('d-reset').style.visibility=isToday?'hidden':'visible';
+  $('d-reset').style.display=isToday?'none':'';
   var T=TODAY[rs];
   $('t-big').innerHTML='<div class="gz"><span style="color:'+EL_COLOR[Saju.STEM_EL[st]]+'">'+Saju.STEMS_H[st]+'</span><span style="color:'+EL_COLOR[Saju.BRANCH_EL[br]]+'">'+Saju.BRANCHES_H[br]+'</span></div>'+
     '<div style="font-size:12px;color:var(--muted)">'+Saju.STEMS[st]+Saju.BRANCHES[br]+'일 · '+REL_NAME[rs]+'</div>'+
