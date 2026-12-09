@@ -51,6 +51,13 @@ select:focus,input:focus{outline:2px solid var(--gold2);outline-offset:1px}
 color:#1b1f3b;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px #e8c67a33}
 .btn:active{transform:translateY(1px)}
 .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold2);box-shadow:none;height:46px;font-size:15px;font-weight:700}
+.modebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
+.modebar span{font-size:13px;color:var(--muted)}
+.mini{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.mini button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+.mini button.on{background:var(--gold);color:#1b1f3b;font-weight:700}
+.hint{font-size:12px;color:var(--muted);margin:6px 2px 0}
+.check.inline{margin:0;align-items:center;white-space:nowrap;flex:0 0 auto}
 .err{color:#ff9b8a;font-size:13px;margin-top:10px;min-height:1em}
 /* 사주 표 */
 .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
@@ -117,13 +124,36 @@ padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;t
       <button type="button" data-v="M" role="radio" aria-checked="false">남성</button>
     </div>
 
-    <label for="birth">생년월일 (양력)</label>
-    <input type="date" id="birth" min="1900-01-01" max="2099-12-31" value="1993-06-15" required>
+    <div class="modebar">
+      <span>입력 방식</span>
+      <div class="mini" id="mode" role="radiogroup" aria-label="입력 방식">
+        <button type="button" data-m="select" class="on" role="radio" aria-checked="true">골라서 선택</button>
+        <button type="button" data-m="type" role="radio" aria-checked="false">숫자로 입력</button>
+      </div>
+    </div>
 
-    <label for="hour">태어난 시간</label>
-    <div class="row">
+    <label>생년월일 (양력)</label>
+    <div class="row" id="sel-date">
+      <select id="y" aria-label="년"></select>
+      <select id="mo" aria-label="월"></select>
+      <select id="d" aria-label="일"></select>
+    </div>
+    <div id="typ-date-box" class="hidden">
+      <input type="text" id="typ-date" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예) 1993.06.15">
+      <p class="hint">숫자 8자리만 치면 점(.)은 저절로 들어가요. 예) 19930615</p>
+    </div>
+
+    <label>태어난 시간</label>
+    <div class="row" id="sel-time">
       <select id="hour" aria-label="시"></select>
       <select id="minute" aria-label="분"></select>
+    </div>
+    <div id="typ-time-box" class="hidden">
+      <div class="row" style="align-items:center">
+        <input type="text" id="typ-time" inputmode="numeric" maxlength="5" placeholder="예) 09:30">
+        <label class="check inline"><input type="checkbox" id="t-unknown"> 시간 모름</label>
+      </div>
+      <p class="hint">24시간 기준 숫자 4자리. 예) 오전 9시 30분 → 0930, 오후 9시 → 2100</p>
     </div>
 
     <label class="check"><input type="checkbox" id="fix" checked>
@@ -228,9 +258,81 @@ for(var i=0;i<24;i++){
   var b=HOURS[Math.floor((i+1)/2)%12];
   hs.add(new Option(String(i).padStart(2,'0')+'시 ('+b+'시)',i));
 }
-for(var j=0;j<60;j+=5)ms.add(new Option(String(j).padStart(2,'0')+'분',j));
+for(var j=0;j<60;j++)ms.add(new Option(String(j).padStart(2,'0')+'분',j));
 hs.value='9';
-hs.addEventListener('change',function(){ms.disabled=hs.value==='';$('fix').disabled=hs.value==='';});
+
+/* ── 생년월일·시간: 골라서 선택 / 숫자로 입력 ── */
+var ys=$('y'),mos=$('mo'),ds=$('d'),td=$('typ-date'),tt=$('typ-time'),tu=$('t-unknown');
+for(var yy=2026;yy>=1900;yy--)ys.add(new Option(yy+'년',yy));
+for(var mm=1;mm<=12;mm++)mos.add(new Option(mm+'월',mm));
+function pad(n){return String(n).padStart(2,'0')}
+function dim(y,m){return new Date(y,m,0).getDate()}
+function fillDays(keep){
+  var n=dim(+ys.value,+mos.value),cur=+(keep||ds.value||1);
+  ds.innerHTML='';for(var k=1;k<=n;k++)ds.add(new Option(k+'일',k));
+  ds.value=String(Math.min(cur,n));
+}
+ys.value='1993';mos.value='6';fillDays(15);
+ys.addEventListener('change',function(){fillDays()});
+mos.addEventListener('change',function(){fillDays()});
+
+function validDate(y,m,d){return y>=1900&&y<=2099&&m>=1&&m<=12&&d>=1&&d<=dim(y,m)}
+function parseTypedDate(){
+  var g=td.value.replace(/\D/g,'');
+  if(g.length!==8)return null;
+  var y=+g.slice(0,4),m=+g.slice(4,6),d=+g.slice(6,8);
+  return validDate(y,m,d)?{y:y,m:m,d:d}:null;
+}
+function parseTypedTime(){
+  if(tu.checked)return{h:null,mi:0};
+  var g=tt.value.replace(/\D/g,'');
+  if(!g)return undefined;
+  var h,mi;
+  if(g.length<=2){h=+g;mi=0}else{h=+g.slice(0,g.length-2);mi=+g.slice(-2)}
+  if(h>23||mi>59)return undefined;
+  return{h:h,mi:mi};
+}
+// 입력하면서 저절로 점·쌍점 넣기
+td.addEventListener('input',function(){
+  var g=td.value.replace(/\D/g,'').slice(0,8),o=g.slice(0,4);
+  if(g.length>4)o+='.'+g.slice(4,6);
+  if(g.length>6)o+='.'+g.slice(6,8);
+  td.value=o;
+});
+tt.addEventListener('input',function(){
+  var g=tt.value.replace(/\D/g,'').slice(0,4);
+  tt.value=g.length>2?g.slice(0,2)+':'+g.slice(2):g;
+});
+
+var mode='select';
+function syncFix(){
+  var unk=mode==='select'?hs.value==='':tu.checked;
+  ms.disabled=hs.value==='';tt.disabled=tu.checked;$('fix').disabled=unk;
+}
+hs.addEventListener('change',syncFix);tu.addEventListener('change',syncFix);
+function setDT(y,m,d,h,mi){ // 두 방식 모두에 같은 값 넣기
+  ys.value=String(y);mos.value=String(m);fillDays(d);
+  td.value=y+'.'+pad(m)+'.'+pad(d);
+  hs.value=h===null?'':String(h);ms.value=String(mi||0);
+  tu.checked=h===null;tt.value=h===null?'':pad(h)+':'+pad(mi||0);
+  syncFix();
+}
+function setMode(m,copy){
+  if(copy&&m!==mode){
+    if(m==='type')setDT(+ys.value,+mos.value,+ds.value,hs.value===''?null:+hs.value,+ms.value);
+    else{var D=parseTypedDate(),T=parseTypedTime();
+      if(D)setDT(D.y,D.m,D.d,T?T.h:(hs.value===''?null:+hs.value),T?T.mi:+ms.value);}
+  }
+  mode=m;
+  ['sel-date','sel-time'].forEach(function(id){$(id).classList.toggle('hidden',m!=='select')});
+  ['typ-date-box','typ-time-box'].forEach(function(id){$(id).classList.toggle('hidden',m!=='type')});
+  [].forEach.call($('mode').children,function(b){var on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+  try{localStorage.setItem('richon-saju-mode',m)}catch(e){}
+  syncFix();
+}
+$('mode').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setMode(b.dataset.m,true)});
+setDT(1993,6,15,9,0);
+try{if(localStorage.getItem('richon-saju-mode')==='type')setMode('type',false)}catch(e){}
 
 var gender='F';
 $('gender').addEventListener('click',function(e){
@@ -242,12 +344,19 @@ $('gender').addEventListener('click',function(e){
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
 function readForm(){
-  var v=$('birth').value;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;
-  var p=v.split('-').map(Number);
-  if(p[0]<1900||p[0]>2099)return null;
-  return{name:$('name').value.trim().slice(0,12),gender:gender,year:p[0],month:p[1],day:p[2],
-    hour:hs.value===''?null:Number(hs.value),minute:Number(ms.value),fix:$('fix').checked};
+  var D,T;
+  if(mode==='select'){
+    D={y:+ys.value,m:+mos.value,d:+ds.value};
+    T={h:hs.value===''?null:+hs.value,mi:+ms.value};
+  }else{
+    D=parseTypedDate();
+    if(!D)return{err:'생년월일을 숫자 8자리로 정확히 넣어 주세요. 예) 19930615'};
+    T=parseTypedTime();
+    if(T===undefined)return{err:'태어난 시간을 0000~2359 사이로 넣거나 「시간 모름」에 체크해 주세요.'};
+  }
+  if(!validDate(D.y,D.m,D.d))return{err:'생년월일을 1900년~2099년 사이로 정확히 넣어 주세요.'};
+  return{name:$('name').value.trim().slice(0,12),gender:gender,year:D.y,month:D.m,day:D.d,
+    hour:T.h,minute:T.h===null?0:T.mi,fix:$('fix').checked};
 }
 
 function render(input){
@@ -326,9 +435,8 @@ $('hist').addEventListener('click',function(e){
 
 function fillForm(x){
   $('name').value=x.name||'';
-  $('birth').value=x.year+'-'+String(x.month).padStart(2,'0')+'-'+String(x.day).padStart(2,'0');
-  hs.value=x.hour===null?'':String(x.hour);ms.value=String(x.minute||0);$('fix').checked=!!x.fix;
-  ms.disabled=$('fix').disabled=x.hour===null;
+  $('fix').checked=!!x.fix;
+  setDT(x.year,x.month,x.day,x.hour,x.minute);
   gender=x.gender||'F';
   [].forEach.call($('gender').children,function(b){var on=b.dataset.v===gender;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
 }
@@ -354,7 +462,7 @@ function run(input,save){
 $('form').addEventListener('submit',function(e){
   e.preventDefault();
   var x=readForm();
-  if(!x){$('err').textContent='생년월일을 1900년~2099년 사이로 정확히 넣어 주세요.';return}
+  if(x.err){$('err').textContent=x.err;return}
   $('err').textContent='';
   run(x,true);
 });
