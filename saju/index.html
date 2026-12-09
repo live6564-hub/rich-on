@@ -79,6 +79,14 @@ color:#1b1f3b;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 20p
 .text p:last-child{margin:0}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .tag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink);background:var(--bg2)}
+.life{display:grid;gap:12px}
+.life .p{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.life .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.life .nm{font-weight:800;font-size:16px}.life .nm small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.life .st{color:var(--gold);letter-spacing:1px;font-size:15px;white-space:nowrap}
+.life .kw{display:inline-block;font-size:12px;color:#1b1f3b;background:var(--gold);border-radius:999px;padding:1px 9px;margin:2px 0 6px}
+.life p{margin:0;font-size:14.5px}
+.life .src{font-size:12px;color:var(--muted);margin-top:6px}
 .lucky{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .lucky div{background:var(--bg2);border-radius:12px;padding:12px 4px}
 .lucky small{display:block;color:var(--muted);font-size:12px}
@@ -181,6 +189,12 @@ padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;t
     <h2 id="dm-title">타고난 성향</h2>
     <div id="dm-text"></div>
     <div class="tags" id="dm-tags"></div>
+  </section>
+
+  <section class="card">
+    <h2>초년 · 중년 · 말년운</h2>
+    <div class="life" id="life"></div>
+    <p class="note" id="life-note"></p>
   </section>
 
   <section class="card text">
@@ -367,6 +381,33 @@ var NEED=[
  {c:'흰색',d:'서쪽',n:'4·9',tip:'정리정돈, 할 일 목록 쓰기, 금속 액세서리가 결단 기운을 채워 줘요.'},
  {c:'검정·남색',d:'북쪽',n:'1·6',tip:'물 자주 마시기, 반신욕, 독서와 명상이 지혜 기운을 채워 줘요.'}
 ];
+/* ── 초년·중년·말년운 ──
+   나(일간)와 각 시기 글자의 관계(5가지)로 풀이.
+   0 같은 기운(비겁) 1 내가 낳는 기운(식상) 2 내가 다스리는 기운(재성) 3 나를 다스리는 기운(관성) 4 나를 돕는 기운(인성) */
+var REL_NAME=['나와 같은 기운','표현·재능의 기운','재물의 기운','직장·명예의 기운','도움·배움의 기운'];
+var LIFE={
+ early:[
+  {k:'독립심',t:'형제·친구와 어울리며 일찍부터 자기 주장이 뚜렷했던 시기예요. 경쟁 속에서 지지 않으려는 힘이 자라났고, 스스로 해내는 습관이 이때 만들어져요.'},
+  {k:'재능 발견',t:'호기심이 많고 끼가 넘쳐 무엇이든 표현하고 싶어 했던 시기예요. 이때 좋아했던 취미나 재주가 훗날 돈이 되는 기술의 씨앗이 돼요.'},
+  {k:'이른 철듦',t:'일찍부터 돈과 현실에 눈을 떠서 또래보다 빨리 철이 들었던 시기예요. 아르바이트·용돈 관리처럼 경제 감각을 익힌 경험이 큰 자산이 돼요.'},
+  {k:'규칙과 책임',t:'집안 규칙이나 학교 생활에서 책임감을 배우며 조금은 엄격하게 자란 시기예요. 이때 익힌 성실함이 사회에 나가서 신뢰로 돌아와요.'},
+  {k:'보살핌',t:'부모님이나 어른들의 도움을 받으며 배움에 힘쓰기 좋았던 시기예요. 공부·자격증처럼 머리에 넣어 둔 것이 평생 든든한 밑천이 돼요.'}
+ ],
+ mid:[
+  {k:'내 사업·독립',t:'남 밑에 있기보다 내 이름을 걸고 움직일 때 힘이 나는 시기예요. 동업이나 모임에서 사람을 얻지만, 돈 거래는 꼭 문서로 분명히 해 두세요.'},
+  {k:'콘텐츠·기술',t:'말·글·손재주·콘텐츠로 실력을 보여 주며 이름을 알리는 시기예요. 만들어 내는 것이 곧 수입이 되니 꾸준히 기록하고 쌓아 가면 크게 불어나요.'},
+  {k:'재물 확장',t:'돈의 흐름이 활발해지고 벌고 불리는 일에 운이 붙는 시기예요. 들어오는 만큼 나가기도 쉬우니, 수입의 일부는 꼭 묶어 두는 습관이 중요해요.'},
+  {k:'자리와 명예',t:'직장·조직에서 자리를 잡고 인정받는 시기예요. 책임이 커지는 만큼 스트레스도 따르니, 몸과 마음을 쉬게 하는 나만의 시간을 꼭 지켜 주세요.'},
+  {k:'귀인의 도움',t:'윗사람·스승·가족의 도움으로 일이 풀리는 시기예요. 배움과 자격을 더하면 기회가 넓어지고, 문서·계약 운도 따르는 편이에요.'}
+ ],
+ late:[
+  {k:'든든한 내 편',t:'친구·형제·동료와 함께하며 외롭지 않은 노년을 보내는 흐름이에요. 건강할 때 함께할 모임과 취미를 만들어 두면 즐거움이 오래가요.'},
+  {k:'즐거운 노후',t:'자녀나 후배에게 기쁨을 얻고, 취미와 재능을 즐기며 사는 노년이에요. 배우고 가르치는 일을 이어 가면 몸과 마음이 젊게 유지돼요.'},
+  {k:'노후 재물',t:'모아 둔 재산과 부동산 같은 결실이 쌓이는 노년이에요. 욕심을 줄이고 지키는 쪽으로 돈을 운용하면 넉넉함이 끝까지 이어져요.'},
+  {k:'존경받는 어른',t:'자녀가 반듯하게 자라고 주변에서 어른으로 대접받는 노년이에요. 한발 물러서 조언하는 자리에 서면 존경과 명예가 함께 따라와요.'},
+  {k:'편안한 쉼',t:'가족의 보살핌 속에서 마음 편히 쉬는 노년이에요. 책·신앙·공부처럼 마음을 채우는 활동이 행복을 크게 키워 줘요.'}
+ ]
+};
 var EL_COLOR=['var(--wood)','var(--fire)','var(--earth)','var(--metal)','var(--water)'];
 
 /* 시·분 선택지 */
@@ -515,6 +556,34 @@ function render(input){
   $('dm-title').textContent='타고난 성향 · '+DM[dm].t;
   $('dm-text').innerHTML=DM[dm].p.map(function(s){return '<p>'+s+'</p>'}).join('');
   $('dm-tags').innerHTML=DM[dm].k.map(function(s){return '<span class="tag">#'+s+'</span>'}).join('');
+
+  // 초년·중년·말년운
+  var P=r.pillars;
+  function rel(el){return (el-dmEl+5)%5}
+  var chars=[]; // 일간을 뺀 모든 글자
+  ['year','month','day','hour'].forEach(function(k){var q=P[k];if(!q)return;if(k!=='day')chars.push(Saju.STEM_EL[q.stem]);chars.push(Saju.BRANCH_EL[q.branch]);});
+  var helpN=chars.filter(function(e){var x=rel(e);return x===0||x===4}).length;
+  var strong=helpN*2>=chars.length; // 나를 돕는 글자가 절반 이상이면 기운이 센 편
+  function good(x){return strong?(x===1||x===2||x===3):(x===0||x===4)}
+  function period(list){
+    var cnt=[0,0,0,0,0],sc=0;
+    list.forEach(function(e){var x=rel(e);cnt[x]++;sc+=good(x)?1:-1;});
+    var top=0;for(var i=1;i<5;i++)if(cnt[i]>cnt[top])top=i;
+    var stars=Math.max(2,Math.min(5,Math.round(3.5+sc*0.75)));
+    return{rel:top,stars:stars};
+  }
+  var hourKnown=!!P.hour;
+  var periods=[
+   {key:'early',name:'초년운',age:'0~25세 무렵',src:'연주·월간',els:[Saju.STEM_EL[P.year.stem],Saju.BRANCH_EL[P.year.branch],Saju.STEM_EL[P.month.stem]]},
+   {key:'mid',name:'중년운',age:'26~55세 무렵',src:'월지·일지',els:[Saju.BRANCH_EL[P.month.branch],Saju.BRANCH_EL[P.day.branch]]},
+   {key:'late',name:'말년운',age:'56세 이후',src:hourKnown?'시주':'일지(시간 모름)',els:hourKnown?[Saju.STEM_EL[P.hour.stem],Saju.BRANCH_EL[P.hour.branch]]:[Saju.BRANCH_EL[P.day.branch]]}
+  ];
+  $('life').innerHTML=periods.map(function(o){
+    var R=period(o.els),L=LIFE[o.key][R.rel];
+    return '<div class="p"><div class="top"><span class="nm">'+o.name+'<small>'+o.age+'</small></span><span class="st" aria-label="별 '+R.stars+'개">'+'★★★★★'.slice(0,R.stars)+'<span style="opacity:.25">'+'★★★★★'.slice(R.stars)+'</span></span></div>'+
+      '<span class="kw">#'+L.k+'</span><p>'+L.t+'</p><div class="src">근거: '+o.src+' → '+REL_NAME[R.rel]+'</div></div>';
+  }).join('');
+  $('life-note').textContent='나를 나타내는 글자('+Saju.STEMS_H[dm]+')의 기운이 '+(strong?'센 편이라 힘을 써 줄 재능·재물·직장 기운이':'약한 편이라 나를 받쳐 줄 같은 기운·도움 기운이')+' 들어오는 시기에 별이 많아요.'+(hourKnown?'':' 태어난 시간을 모르면 말년운은 일지로 대신 봐서 정확도가 떨어져요.');
 
   // 부족한 기운 (가장 적은 것 중 하나)
   var need=weak.indexOf((dmEl+4)%5)>=0?(dmEl+4)%5:weak[0]; // 나를 돕는 기운이 부족하면 우선
