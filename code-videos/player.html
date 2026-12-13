@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>리치온 코드영상 플레이어</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:#1d1a17;height:100%;display:flex;align-items:center;justify-content:center}canvas{height:96vh;aspect-ratio:9/16;border-radius:18px}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script><script src="episodes.js"></script>
+<script>
+const q = new URLSearchParams(location.search), ep = EPISODES[(+q.get('ep') || 1) - 1];
+document.title = ep.title + ' · 코드영상';
+mount(document.getElementById('c'), ep);
+if (!q.has('record')) { let s = null; const loop = ts => { if (s === null) s = ts; renderAt(((ts - s) / 1000) % DURATION); requestAnimationFrame(loop); }; document.fonts.ready.then(() => requestAnimationFrame(loop)); }
+</script></body></html>
