@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>원팬 칠리새우 코드영상</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;background:#1d1a17;height:100%;display:flex;align-items:center;justify-content:center;font-family:'NanumSquareRound','Pretendard',sans-serif}
+  canvas{height:96vh;aspect-ratio:9/16;border-radius:18px;box-shadow:0 10px 40px #0008}
+  #ctl{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px;opacity:.7}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="ctl">클릭하면 처음부터 재생</div>
+<script>
+// ===== 원팬 칠리새우 코드영상 (9:16, 31초, 코드로만 그림 · 크레딧 0) =====
+const W = 1080, H = 1920, DURATION = 31;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const FONT = "'NanumSquareRound','Pretendard',sans-serif";
+
+// ---------- 유틸 ----------
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const back = p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const mix = (a, b, p) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * p)).join(',')})`; };
+function rand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+function text(str, x, y, size, color, opts = {}) {
+  ctx.save();
+  ctx.font = `${opts.weight || 800} ${size}px ${FONT}`;
+  ctx.textAlign = opts.align || 'center';
+  ctx.textBaseline = 'middle';
+  ctx.globalAlpha *= opts.alpha ?? 1;
+  if (opts.stroke) { ctx.lineWidth = opts.strokeW || 10; ctx.strokeStyle = opts.stroke; ctx.lineJoin = 'round'; ctx.strokeText(str, x, y); }
+  ctx.fillStyle = color; ctx.fillText(str, x, y);
+  ctx.restore();
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+// ---------- 새우 ----------
+// cook: 0 = 회색 생새우, 1 = 주홍빛 익은 새우
+function shrimp(x, y, s, ang, cook = 0, alpha = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s); ctx.globalAlpha *= alpha;
+  const body = mix('#9EA3A8', '#F2643A', cook), dark = mix('#7D8389', '#C8401F', cook), light = mix('#C9CDD1', '#FFB08A', cook);
+  const R = 34, a0 = Math.PI * 1.05, a1 = Math.PI * 2.45, N = 8;
+  // 몸통(두께가 점점 얇아지는 C자)
+  for (let i = N - 1; i >= 0; i--) {
+    const p = i / (N - 1), a = a0 + (a1 - a0) * p, w = 30 - p * 16;
+    ctx.beginPath(); ctx.ellipse(Math.cos(a) * R, Math.sin(a) * R, w * .62, w * .55, a, 0, Math.PI * 2);
+    ctx.fillStyle = body; ctx.fill();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = dark; ctx.stroke();
+  }
+  // 등 하이라이트
+  ctx.beginPath(); ctx.arc(0, 0, R + 6, a0 + .3, a1 - .5); ctx.strokeStyle = light; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.globalAlpha *= .7; ctx.stroke(); ctx.globalAlpha /= .7;
+  // 꼬리 부채
+  const ta = a1 + .12, tx = Math.cos(ta) * R, ty = Math.sin(ta) * R;
+  ctx.save(); ctx.translate(tx, ty); ctx.rotate(ta + Math.PI / 2);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-13, 16); ctx.quadraticCurveTo(0, 11, 13, 16); ctx.closePath();
+  ctx.fillStyle = dark; ctx.fill(); ctx.restore();
+  // 머리 + 눈 + 더듬이
+  const hx = Math.cos(a0) * R, hy = Math.sin(a0) * R;
+  ctx.beginPath(); ctx.ellipse(hx - 4, hy - 4, 20, 16, a0 + .4, 0, Math.PI * 2); ctx.fillStyle = body; ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx - 12, hy - 10, 5.5, 0, Math.PI * 2); ctx.fillStyle = '#1b1b1b'; ctx.fill();
+  ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hx - 18, hy - 2); ctx.quadraticCurveTo(hx - 50, hy - 10, hx - 62, hy + 18); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx - 16, hy + 4); ctx.quadraticCurveTo(hx - 44, hy + 8, hx - 50, hy + 34); ctx.stroke();
+  ctx.restore();
+}
+function shrimpRing(cx, cy, rad, s, cook, count = 7, show = 7, spin = 0) {
+  for (let i = 0; i < count; i++) {
+    const p = clamp(show - i);
+    if (p <= 0) continue;
+    const a = -Math.PI / 2 + i * Math.PI * 2 / count + spin;
+    const drop = easeOut(p);
+    shrimp(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad - (1 - drop) * 60, s * (1.25 - .25 * drop), a + Math.PI * .1, cook, drop);
+  }
+}
+
+// ---------- 소품 ----------
+function pan(cx, cy, r, sauceP, sauceCol, gloss = 0) {
+  // 손잡이
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-Math.PI * .22);
+  rr(r - 10, -26, r * .95, 52, 26); ctx.fillStyle = '#2a2624'; ctx.fill();
+  rr(r + r * .55, -14, r * .3, 28, 14); ctx.fillStyle = '#3d3734'; ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy + 10, r + 6, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#2b2b2b'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r * .86, 0, Math.PI * 2); ctx.fillStyle = '#3a3a3a'; ctx.fill();
+  if (sauceP > 0) {
+    ctx.beginPath(); ctx.arc(cx, cy, r * .84 * easeOut(sauceP), 0, Math.PI * 2); ctx.fillStyle = sauceCol; ctx.fill();
+    if (gloss > 0) {
+      ctx.save(); ctx.globalAlpha = .35 * gloss;
+      ctx.beginPath(); ctx.ellipse(cx - r * .35, cy - r * .4, r * .25, r * .08, -.6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+function bowl(cx, cy, r, fill, rim = '#5B8DB8') {
+  ctx.beginPath(); ctx.arc(cx, cy + 8, r + 4, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = rim; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r * .78, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+  ctx.save(); ctx.globalAlpha = .35; ctx.beginPath(); ctx.ellipse(cx - r * .3, cy - r * .35, r * .22, r * .07, -.6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+}
+function steam(cx, cy, t, n = 4, alpha = 1) {
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 9;
+  for (let i = 0; i < n; i++) {
+    const ph = (t * .6 + i / n) % 1, x = cx + (i - (n - 1) / 2) * 95;
+    ctx.strokeStyle = `rgba(255,255,255,${(1 - ph) * .75 * alpha})`;
+    ctx.beginPath();
+    for (let k = 0; k <= 20; k++) { const yy = cy - ph * 160 - k * 7, xx = x + Math.sin(k * .5 + t * 4 + i) * 14; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function flame(cx, cy, t, s = 1) {
+  for (let i = -2; i <= 2; i++) {
+    const h = (34 + Math.sin(t * 18 + i * 2) * 8) * s, x = cx + i * 46 * s;
+    ctx.beginPath(); ctx.moveTo(x - 14 * s, cy); ctx.quadraticCurveTo(x - 12 * s, cy - h * .6, x, cy - h); ctx.quadraticCurveTo(x + 12 * s, cy - h * .6, x + 14 * s, cy); ctx.closePath();
+    ctx.fillStyle = '#3B82F6'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 7 * s, cy); ctx.quadraticCurveTo(x - 6 * s, cy - h * .35, x, cy - h * .55); ctx.quadraticCurveTo(x + 6 * s, cy - h * .35, x + 7 * s, cy); ctx.closePath();
+    ctx.fillStyle = '#BFDBFE'; ctx.fill();
+  }
+}
+function garnish(cx, cy, r, p, seed = 7) {
+  const R = rand(seed);
+  for (let i = 0; i < 46; i++) {
+    const a = R() * Math.PI * 2, d = Math.sqrt(R()) * r, kind = i % 3, appear = clamp(p * 46 - i);
+    if (appear <= 0) continue;
+    const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d - (1 - easeOut(appear)) * 40;
+    ctx.save(); ctx.globalAlpha = appear; ctx.translate(x, y); ctx.rotate(R() * 6);
+    if (kind === 0) { rr(-9, -4, 18, 8, 3); ctx.fillStyle = '#F28C28'; ctx.fill(); }               // 당근
+    else if (kind === 1) { ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = '#4CAF50'; ctx.stroke(); } // 파
+    else { ctx.beginPath(); ctx.ellipse(0, 0, 5, 3, 0, 0, Math.PI * 2); ctx.fillStyle = '#FFF4D6'; ctx.fill(); } // 통깨
+    ctx.restore();
+  }
+}
+function sparkle(x, y, s, a) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha *= a; ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.moveTo(0, -22); ctx.quadraticCurveTo(3, -3, 22, 0); ctx.quadraticCurveTo(3, 3, 0, 22); ctx.quadraticCurveTo(-3, 3, -22, 0); ctx.quadraticCurveTo(-3, -3, 0, -22); ctx.fill();
+  ctx.restore();
+}
+
+// ---------- 공통 프레임 ----------
+const SCENES = [
+  { a: 0, b: 3, key: 'hook' },
+  { a: 3, b: 7.5, key: 's1', step: '준비', title: '재료 준비', bg: '#F1EFDC', cap: ['생새우 7마리', '당근 · 파 · 마늘'], sub: '깨끗한 도구로 준비해요' },
+  { a: 7.5, b: 13, key: 's2', step: '준비', title: '양념 준비', bg: '#FFEBC8', cap: ['케첩5 : 설탕4 : 식초3'], sub: '굴소스1 + 찬물 300ml · 전분 2큰술' },
+  { a: 13, b: 17.5, key: 's3', step: '1단계', title: '양념 섞기', bg: '#FFDDB3', cap: ['한 방향으로 섞기'], sub: '조금만 되직하게!' },
+  { a: 17.5, b: 22, key: 's4', step: '2단계', title: '생새우 배열', bg: '#DCEEFF', cap: ['소스 깔고 원형 배열'], sub: '불 켤 때 새우 같이 넣기' },
+  { a: 22, b: 27.5, key: 's5', step: '3단계', title: '소스 · 완성', bg: '#E0FBDF', cap: ['중불 15분, 물감 들듯'], sub: '당근 · 파 조금 올려 완성' },
+  { a: 27.5, b: 31, key: 'end' },
+];
+
+function header(sc, lt) {
+  // 진행 바(5칸)
+  const idx = SCENES.indexOf(sc) - 1;
+  for (let i = 0; i < 5; i++) {
+    const x = 90 + i * 184, fillP = i < idx ? 1 : i === idx ? clamp(lt / (sc.b - sc.a)) : 0;
+    rr(x, 96, 168, 14, 7); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fill();
+    if (fillP > 0) { rr(x, 96, 168 * fillP, 14, 7); ctx.fillStyle = '#D9482B'; ctx.fill(); }
+  }
+  text('원팬 칠리새우', 540, 172, 40, '#7A5C3E', { weight: 700 });
+  const p = easeOut(seg(lt, 0, .5));
+  text(sc.step, 540, 268 - (1 - p) * 30, 58, '#C0392B', { alpha: p });
+  text(sc.title, 540, 356 - (1 - p) * 30, 104, '#1F2440', { alpha: p });
+}
+function caption(sc, lt) {
+  const p = easeOut(seg(lt, .35, .95));
+  ctx.save(); ctx.globalAlpha = p;
+  rr(70, 1480 + (1 - p) * 40, 940, 300, 44); ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.stroke();
+  const lines = sc.cap, base = 1580 + (1 - p) * 40 - (lines.length - 1) * 36;
+  lines.forEach((l, i) => text(l, 540, base + i * 80, 74, '#1F2440'));
+  text(sc.sub, 540, base + lines.length * 80 + 14, 44, '#A0522D', { weight: 700 });
+  ctx.restore();
+}
+
+// ---------- 장면별 그리기 ----------
+const CX = 540, CY = 900;
+const SAUCE_RAW = '#E9A08A', SAUCE = '#D2452F', SAUCE_DEEP = '#B8321E';
+
+function drawHook(t) {
+  ctx.fillStyle = '#1A1512'; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(CX, 1050, 50, CX, 1050, 700); g.addColorStop(0, 'rgba(255,120,60,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const zp = easeOut(seg(t, 0, 1.2));
+  ctx.save(); ctx.translate(CX, 1150); ctx.scale(.75 + .25 * zp, .75 + .25 * zp); ctx.translate(-CX, -1150);
+  pan(CX, 1150, 380, 1, SAUCE, 1);
+  shrimpRing(CX, 1150, 210, 1.35, 1, 7, 7, t * .25);
+  garnish(CX, 1150, 300, 1, 3);
+  steam(CX, 860, t, 4, .9);
+  ctx.restore();
+  const p1 = back(seg(t, .15, .6)), p2 = back(seg(t, .45, .9)), p3 = back(seg(t, .8, 1.25));
+  text('튀김 없이', 540, 250, 96 * p1, '#FFFFFF', { stroke: '#000', strokeW: 14 });
+  text('팬 하나로 15분!', 540, 380, 118 * p2, '#FFD23F', { stroke: '#000', strokeW: 16 });
+  text('칠리새우', 540, 520, 130 * p3, '#FF5A36', { stroke: '#fff', strokeW: 14 });
+  const fade = seg(t, 2.6, 3); if (fade > 0) { ctx.fillStyle = `rgba(255,246,236,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+
+function drawS1(lt) {
+  // 도마
+  rr(150, 560, 780, 760, 60); ctx.fillStyle = '#E4C89A'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#C9A46C'; ctx.stroke();
+  shrimpRing(CX, 860, 200, 1.25, 0, 7, (lt - .3) * 4.2);
+  const v = easeOut(seg(lt, 2.2, 2.8)), v2 = easeOut(seg(lt, 2.5, 3.1)), v3 = easeOut(seg(lt, 2.8, 3.4));
+  // 당근
+  ctx.save(); ctx.globalAlpha = v; ctx.translate(330, 1200 - (1 - v) * 40); ctx.rotate(-.2);
+  ctx.beginPath(); ctx.moveTo(-70, -22); ctx.lineTo(80, 0); ctx.lineTo(-70, 22); ctx.closePath(); ctx.fillStyle = '#F28C28'; ctx.fill();
+  ctx.fillStyle = '#4CAF50'; ctx.beginPath(); ctx.ellipse(-86, -10, 20, 8, -.5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(-86, 10, 20, 8, .5, 0, 7); ctx.fill(); ctx.restore();
+  // 파
+  ctx.save(); ctx.globalAlpha = v2; ctx.translate(560, 1215 - (1 - v2) * 40);
+  rr(-90, -12, 120, 24, 12); ctx.fillStyle = '#F4F7EC'; ctx.fill(); rr(20, -12, 90, 24, 12); ctx.fillStyle = '#4CAF50'; ctx.fill(); ctx.restore();
+  // 마늘
+  ctx.save(); ctx.globalAlpha = v3; ctx.translate(780, 1205 - (1 - v3) * 40);
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(i * 34 - 34, 0, 20, 26, 0, 0, 7); ctx.fillStyle = '#FFF8E7'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#D8C9A3'; ctx.stroke(); }
+  ctx.restore();
+  const cnt = clamp(Math.floor((lt - .3) * 4.2) + 1, 0, 7);
+  if (lt > .3) text(`${cnt} / 7`, 540, 860, 64, '#7D8389');
+}
+
+const BOWLS = [
+  { n: '케첩', amt: '5', c: '#D63B2B' }, { n: '설탕', amt: '4', c: '#FFFFFF' }, { n: '식초', amt: '3', c: '#F2DE9C' },
+  { n: '굴소스', amt: '1', c: '#5A3520' }, { n: '전분물', amt: '찬물300+전분2', c: '#CFE3FF' },
+];
+function drawS2(lt) {
+  const pos = [[250, 600], [540, 600], [830, 600], [370, 960], [710, 960]];
+  BOWLS.forEach((b, i) => {
+    const p = back(seg(lt, .2 + i * .42, .7 + i * .42)); if (p <= 0) return;
+    const [x, y] = pos[i];
+    ctx.save(); ctx.translate(x, y); ctx.scale(p, p); ctx.translate(-x, -y);
+    bowl(x, y, 100, b.c, '#7C93B5');
+    if (b.n === '설탕') { const R = rand(5); for (let k = 0; k < 30; k++) { ctx.fillStyle = '#E8E8E8'; ctx.fillRect(x - 60 + R() * 120, y - 50 + R() * 100, 5, 5); } }
+    text(b.n, x, y + 145, 46, '#3B2A1A');
+    rr(x - (b.amt.length > 2 ? 140 : 42), y - 132, b.amt.length > 2 ? 280 : 84, 58, 29); ctx.fillStyle = '#C0392B'; ctx.fill();
+    text(b.amt.length > 2 ? b.amt : b.amt + (b.n === '굴소스' ? '' : ''), x, y - 103, b.amt.length > 2 ? 34 : 42, '#fff');
+    ctx.restore();
+  });
+  // 황금비 막대
+  const bp = easeInOut(seg(lt, 2.6, 3.6));
+  if (bp > 0) {
+    const parts = [[5, '#D63B2B', '케첩'], [4, '#F5F5F5', '설탕'], [3, '#F2DE9C', '식초']];
+    let x = 120; const total = 840;
+    text('황금비', 540, 1205, 52, '#C0392B', { alpha: bp });
+    parts.forEach(([v, c, n]) => {
+      const w = total * v / 12 * bp;
+      rr(x, 1245, Math.max(w - 8, 1), 100, 22); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#3B2A1A22'; ctx.stroke();
+      if (bp > .9) text(`${n} ${v}`, x + w / 2 - 4, 1295, 44, c === '#D63B2B' ? '#fff' : '#3B2A1A');
+      x += w;
+    });
+  }
+}
+
+function drawS3(lt) {
+  const r = 330;
+  bowl(CX, 880, r, '#FFFFFF', '#5B8DB8');
+  // 재료가 차례로 들어감
+  const adds = ['#D63B2B', '#FFFFFF', '#F2DE9C', '#5A3520', '#CFE3FF'];
+  const mixP = easeInOut(seg(lt, 1.4, 3.6));
+  const fillP = easeOut(seg(lt, 0, 1.3));
+  ctx.save(); ctx.beginPath(); ctx.arc(CX, 880, r * .78, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = mix('#E58A6B', SAUCE, mixP); ctx.globalAlpha = fillP; ctx.fillRect(CX - r, 880 - r, r * 2, r * 2); ctx.globalAlpha = 1;
+  // 소용돌이 무늬(섞일수록 사라짐)
+  const rot = lt * 3.2;
+  adds.forEach((c, i) => {
+    const ap = seg(lt, i * .22, i * .22 + .4); if (ap <= 0) return;
+    ctx.save(); ctx.translate(CX, 880); ctx.rotate(rot + i * 1.25); ctx.globalAlpha = ap * (1 - mixP) * .9;
+    ctx.beginPath();
+    for (let k = 0; k <= 40; k++) { const a = k * .16, d = 30 + k * 5.5; k ? ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d) : ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d); }
+    ctx.lineWidth = 26; ctx.lineCap = 'round'; ctx.strokeStyle = c; ctx.stroke(); ctx.restore();
+  });
+  ctx.restore();
+  // 숟가락(한 방향 회전)
+  if (lt > .9) {
+    const a = rot * 1.2, sx = CX + Math.cos(a) * 140, sy = 880 + Math.sin(a) * 140;
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(-.5);
+    rr(-12, -300, 24, 300, 12); ctx.fillStyle = '#8D8D8D'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 10, 38, 52, 0, 0, 7); ctx.fillStyle = '#A9A9A9'; ctx.fill(); ctx.restore();
+  }
+  // 회전 방향 화살표
+  ctx.save(); ctx.globalAlpha = seg(lt, .9, 1.3);
+  ctx.strokeStyle = '#C0392B'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(CX, 880, r + 50, -Math.PI * .85, -Math.PI * .15); ctx.stroke();
+  const ea = -Math.PI * .15, ex = CX + Math.cos(ea) * (r + 50), ey = 880 + Math.sin(ea) * (r + 50);
+  ctx.translate(ex, ey); ctx.rotate(ea + Math.PI / 2); ctx.fillStyle = '#C0392B';
+  ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-22, -24); ctx.lineTo(-22, 24); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // 되직함 게이지
+  const gp = seg(lt, 1.4, 3.6);
+  if (lt > 1.2) {
+    text('묽음', 170, 1318, 36, '#7A5C3E', { weight: 700 }); text('되직', 910, 1318, 36, '#7A5C3E', { weight: 700 });
+    rr(230, 1300, 620, 36, 18); ctx.fillStyle = 'rgba(0,0,0,.1)'; ctx.fill();
+    rr(230, 1300, 620 * (.15 + .5 * gp), 36, 18); ctx.fillStyle = SAUCE; ctx.fill();
+    rr(230 + 620 * .62, 1290, 6, 56, 3); ctx.fillStyle = '#1F2440'; ctx.fill();
+    text('딱 여기까지', 230 + 620 * .62, 1385, 32, '#1F2440', { weight: 700 });
+  }
+}
+
+function drawS4(lt) {
+  const sp = seg(lt, .1, 1.0);
+  pan(CX, 900, 400, sp, SAUCE_RAW);
+  shrimpRing(CX, 900, 215, 1.35, 0, 7, (lt - 1.0) * 3.6);
+  // 불 켜기
+  const fp = seg(lt, 1.0, 1.4);
+  if (fp > 0) {
+    ctx.save(); ctx.globalAlpha = fp; flame(CX, 1390, lt, 1.1);
+    rr(CX + 160, 1335, 150, 60, 30); ctx.fillStyle = '#1F2440'; ctx.fill(); text('불 ON', CX + 235, 1366, 36, '#FFD23F');
+    ctx.restore();
+  }
+}
+
+function drawS5(lt) {
+  const cook = easeInOut(seg(lt, .3, 3.6));
+  pan(CX, 900, 400, 1, mix(SAUCE_RAW, SAUCE_DEEP, cook), cook);
+  // 소스가 새우를 덮는 링
+  ctx.save(); ctx.globalAlpha = .55 * cook;
+  ctx.beginPath(); ctx.arc(CX, 900, 215, 0, Math.PI * 2); ctx.lineWidth = 90; ctx.strokeStyle = SAUCE; ctx.stroke(); ctx.restore();
+  shrimpRing(CX, 900, 215, 1.35, cook, 7, 7);
+  // 보글보글 거품
+  const R = rand(11);
+  for (let i = 0; i < 14; i++) {
+    const a = R() * 6.28, d = 60 + R() * 270, ph = (lt * 1.3 + R()) % 1;
+    ctx.beginPath(); ctx.arc(CX + Math.cos(a) * d, 900 + Math.sin(a) * d, 6 + ph * 10, 0, 7);
+    ctx.strokeStyle = `rgba(255,220,200,${(1 - ph) * .7 * cook})`; ctx.lineWidth = 3; ctx.stroke();
+  }
+  garnish(CX, 900, 300, seg(lt, 3.8, 5.0), 9);
+  steam(CX, 540, lt, 4, cook);
+  flame(CX, 1390, lt, 1.1);
+  // 타이머
+  const min = Math.round(cook * 15);
+  ctx.save(); ctx.translate(890, 1330);
+  ctx.beginPath(); ctx.arc(0, 0, 70, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#1F2440'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 58, -Math.PI / 2, -Math.PI / 2 + cook * Math.PI * 2); ctx.closePath(); ctx.fillStyle = '#FFB199'; ctx.fill();
+  ctx.restore();
+  text(`${min}분`, 890, 1332, 46, '#1F2440');
+}
+
+function drawEnd(t) {
+  const lt = t - 27.5;
+  ctx.fillStyle = '#1A1512'; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(CX, 980, 50, CX, 980, 720); g.addColorStop(0, 'rgba(255,120,60,.4)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const z = 1 + easeOut(seg(lt, 0, 3.5)) * .06;
+  ctx.save(); ctx.translate(CX, 980); ctx.scale(z, z); ctx.translate(-CX, -980);
+  pan(CX, 980, 400, 1, SAUCE_DEEP, 1);
+  shrimpRing(CX, 980, 215, 1.35, 1, 7, 7);
+  garnish(CX, 980, 300, 1, 9);
+  ctx.restore();
+  for (let i = 0; i < 6; i++) { const ph = (lt * 1.2 + i / 6) % 1; sparkle(CX + Math.cos(i * 1.7) * 260, 980 + Math.sin(i * 2.3) * 220, .6 + Math.sin(ph * Math.PI) * .6, Math.sin(ph * Math.PI)); }
+  const p1 = back(seg(lt, .1, .6)), p2 = easeOut(seg(lt, .7, 1.2)), p3 = easeOut(seg(lt, 1.3, 1.8));
+  text('완성!', 540, 250, 140 * p1, '#FFD23F', { stroke: '#000', strokeW: 16 });
+  text('윤기 좔좔 칠리새우', 540, 400, 84, '#FFFFFF', { stroke: '#000', strokeW: 12, alpha: p2 });
+  ctx.save(); ctx.globalAlpha = p3;
+  rr(110, 1470, 860, 120, 60); ctx.fillStyle = '#D9482B'; ctx.fill();
+  text('TIP. 마지막에 통깨 솔솔 = 고소함 2배', 540, 1531, 44, '#fff');
+  text('원팬 요리 = 설거지 최소화', 540, 1660, 48, '#FFE7C2', { weight: 700 });
+  text('저장해두고 오늘 저녁에 해보세요', 540, 1760, 44, '#FFFFFF', { weight: 700 });
+  ctx.restore();
+}
+
+// ---------- 메인 렌더 ----------
+function render(t) {
+  ctx.clearRect(0, 0, W, H);
+  const sc = SCENES.find(s => t >= s.a && t < s.b) || SCENES[SCENES.length - 1];
+  if (sc.key === 'hook') return drawHook(t);
+  if (sc.key === 'end') {
+    drawEnd(t);
+    const f = 1 - seg(t, 27.5, 27.9); if (f > 0) { ctx.fillStyle = `rgba(255,255,255,${f})`; ctx.fillRect(0, 0, W, H); }
+    return;
+  }
+  const lt = t - sc.a;
+  ctx.fillStyle = sc.bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(CX, 900, 560, 0, 7); ctx.fill();
+  // 장면 전환: 살짝 밀려 들어오기
+  const inP = easeOut(seg(lt, 0, .45));
+  ctx.save(); ctx.translate((1 - inP) * 120, 0); ctx.globalAlpha = inP;
+  ({ s1: drawS1, s2: drawS2, s3: drawS3, s4: drawS4, s5: drawS5 })[sc.key](lt);
+  ctx.restore();
+  header(sc, lt);
+  caption(sc, lt);
+}
+window.render = render; window.DURATION = DURATION;
+
+// 브라우저 미리보기 재생
+let start = null, playing = !/[?&]record/.test(location.search);
+function loop(ts) { if (!playing) return; if (start === null) start = ts; render(((ts - start) / 1000) % DURATION); requestAnimationFrame(loop); }
+document.fonts.ready.then(() => requestAnimationFrame(loop));
+cv.addEventListener('click', () => { start = null; });
+</script>
+</body>
+</html>
